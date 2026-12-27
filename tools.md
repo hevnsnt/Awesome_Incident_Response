@@ -120,7 +120,7 @@ The following list was originally developed by [meirwah](https://github.com/meir
 ### Incident Management
 
 * [Catalyst](https://github.com/SecurityBrewery/catalyst) - A free SOAR system that helps to automate alert handling and incident response processes.
-* [Compass Respond](https://compass.trifident.com/respond) - Microsoft 365 account compromise investigation and containment. Collects tenant evidence into a timeline and runs containment actions only after a person approves them. Free triage, paid response, early access. Disclosure: made by Trifident, co-founded by this guide's maintainer.
+* [Compass Respond](https://compass.trifident.com/respond) - Microsoft 365 account compromise investigation and containment. Collects tenant evidence into a timeline and runs containment actions only after a person approves them. Free triage, paid response, early access. Disclosure: this guide's author develops and maintains Compass, and uses Respond on Microsoft 365 incidents.
 * [Cyphon](https://medevel.com/cyphon/) - Cyphon eliminates the headaches of incident management by streamlining a multitude of related tasks through a single platform. It receives, processes and triages events to provide an all-encompassing solution for your analytic workflow — aggregating data, bundling and prioritizing alerts, and empowering analysts to investigate and document incidents.
 * [CORTEX XSOAR](https://www.paloaltonetworks.com/cortex/xsoar) - Paloalto security orchestration, automation and response platform with full Incident lifecycle management and many integrations to enhance automations.
 * [DFTimewolf](https://github.com/log2timeline/dftimewolf) - A framework for orchestrating forensic collection, processing and data export.

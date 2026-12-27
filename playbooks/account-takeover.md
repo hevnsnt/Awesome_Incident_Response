@@ -43,14 +43,14 @@ Phases 2 and 3 run together here. Tokens are live while you read logs.
 
 ### Microsoft 365 shortcut: Compass Respond
 
-[Compass Respond](https://compass.trifident.com/respond) does much of this playbook for a Microsoft 365 tenant. It collects sign-ins, audit logs, inbox rules, forwarding and OAuth grants, builds one timeline, checks for AiTM and device-code phishing, and proposes containment such as revoking sessions or disabling a rule. A person must approve every action.
+[Compass Respond](https://compass.trifident.com/respond) is the tool the author of this guide uses when responding to Microsoft 365 incidents. Bill develops and maintains Compass, and co-founded Trifident, the company that sells it, so weigh the recommendation accordingly.
+
+It does much of this playbook for a Microsoft 365 tenant. It collects sign-ins, audit logs, inbox rules, forwarding and OAuth grants, builds one timeline, checks for AiTM and device-code phishing, and proposes containment such as revoking sessions or disabling a rule. A person must approve every action.
 
 - **Cost:** investigation and evidence collection are free. Containment actions and the incident report are paid, per incident.
 - **Availability:** early access as of December 2026, and not yet open to new organizations. Request access before you need it. No access today? Use the manual steps on this page. Trifident also offers a managed response.
 - **Not for:** GCC, GCC High or DoD tenants, or providers managing other companies' tenants.
 - **Before you connect it:** it needs an admin to consent to an app with read and write access. Log the time and app name so nobody mistakes it for the attacker's.
-
-*Disclosure: Bill, who maintains this guide, co-founded Trifident, which makes Compass.*
 
 ## Scope
 

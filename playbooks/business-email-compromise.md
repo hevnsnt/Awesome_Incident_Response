@@ -44,7 +44,7 @@ How it started decides the response. Two flavors:
 | Bank records | Wire confirmation, beneficiary info | Bank | Ask for copies today. |
 | Domain registrations | Lookalike domain age and registrar | WHOIS/RDAP | Takedowns erase it. Screenshot first. |
 
-**On Microsoft 365?** [Compass Respond](https://compass.trifident.com/respond) (early access) collects the mailbox rules, forwarding, delegation, sign-in and audit evidence into one timeline, and proposes containment for a person to approve. See [cost, access and limits](account-takeover.md#microsoft-365-shortcut-compass-respond). *Disclosure: made by Trifident, co-founded by this guide's maintainer.*
+**On Microsoft 365?** [Compass Respond](https://compass.trifident.com/respond) (early access) collects the mailbox rules, forwarding, delegation, sign-in and audit evidence into one timeline, and proposes containment for a person to approve. See [cost, access and limits](account-takeover.md#microsoft-365-shortcut-compass-respond). *Disclosure: this guide's author develops and maintains Compass, and uses Respond on Microsoft 365 incidents.*
 
 ## Scope
 
