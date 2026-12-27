@@ -5,7 +5,7 @@ Welcome to "Awesome Incident Response," the ultimate open-source repository desi
 
 **Using this Guide:**
 
-The main page (this page) should be considered the consolidated aka the "For Dummies" version of the Awesome Incident Response guide. Each phase of Awesome Incident Response is described and gives you the best practices needed for an effecient and effective response.  But if you want more detail, or need additional guidance, each section will have a [Read More] that will go more in depth.
+The main page (this page) should be considered the consolidated aka the "For Dummies" version of the Awesome Incident Response guide. Each phase of Awesome Incident Response is described and gives you the best practices needed for an efficient and effective response.  But if you want more detail, or need additional guidance, each section will have a [Read More] that will go more in depth.
 
 This curated list of tools and resources is aimed at helping security leaders, analysts, and [DFIR](http://www.acronymfinder.com/Digital-Forensics%2c-Incident-Response-%28DFIR%29.html) teams, and is always a work in progress. I hope you find this valuable, and as always Pull requests are encouraged and appreciated!
 
@@ -17,7 +17,7 @@ This curated list of tools and resources is aimed at helping security leaders, a
 
 If you believe that a community driven, open-sourced, and validated "Awesome Incident Response" resource is valuable for the internet to reference, please consider supporting this project. You can find more information for supporting the project in the right-sidebar, or by clicking the sponsor button below.  Anything you contribute is greatly appreciated and goes 100% to supporting this project!
 
-![18](https://progress-bar.dev/18/?title=&#37;Complete)  [![Daily Visits](https://hits.seeyoufarm.com/api/count/incr/badge.svg?url=https%3A%2F%2Fgithub.com%2Fhevnsnt%2FAwesome_Incident_Response&count_bg=%2379C83D&title_bg=%23555555&icon=&icon_color=%23E7E7E7&title=Daily%20Visits&edge_flat=false)](https://hits.seeyoufarm.com)  [![](https://img.shields.io/github/sponsors/hevnsnt?label=Sponsor&logo=GitHub)](https://github.com/sponsors/hevnsnt)  
+[![](https://img.shields.io/github/sponsors/hevnsnt?label=Sponsor&logo=GitHub)](https://github.com/sponsors/hevnsnt)  
 
 ---
 <p align="center">
@@ -28,13 +28,62 @@ If you believe that a community driven, open-sourced, and validated "Awesome Inc
 </p>
 
 ## Contents
-- [Preparation](https://github.com/hevnsnt/Awesome_Incident_Response/blob/main/README.md#preparation)
-- [Identification](https://github.com/hevnsnt/Awesome_Incident_Response/blob/main/README.md#Identification)
-- [Containment](https://github.com/hevnsnt/Awesome_Incident_Response/blob/main/README.md#containment)
-- [Eradication](https://github.com/hevnsnt/Awesome_Incident_Response/blob/main/README.md#eradication)
-- [Recovery](https://github.com/hevnsnt/Awesome_Incident_Response/blob/main/README.md#recovery)
-- [Lessons Learned](https://github.com/hevnsnt/Awesome_Incident_Response/blob/main/README.md#lessons-learned)
-- [Tools Index](https://github.com/hevnsnt/Awesome_Incident_Response/blob/main/README.md#tools-index)
+- [Having an incident right now?](#having-an-incident-right-now)
+- [Playbooks by incident type](#playbooks-by-incident-type)
+- [Preparation](#preparation)
+- [Identification](#identification)
+- [Containment](#containment)
+- [Eradication](#eradication)
+- [Recovery](#recovery)
+- [Lessons Learned](#lessons-learned)
+- [Cheat Sheets](./chapters/7%20-%20Cheat%20Sheets/index.md)
+- [Incident Response Plan Template](./templates/incident-response-plan.md)
+- [Tools Index](#tools-index)
+- [Keep this guide awesome](#keep-this-guide-awesome)
+
+---
+
+## Having an incident right now?
+
+1. **Do not power off, wipe or reimage anything yet.** Isolate it from the network instead, so the evidence survives.
+2. **Move the response off channels the attacker may read.** Treat corporate email and chat as compromised until shown otherwise.
+3. **Name one Incident Commander** and start a timestamped log (UTC).
+4. **Call legal counsel and your cyber insurer early.** Notification clocks may already be running, and your policy may dictate who can respond.
+5. **Open the matching playbook below** and work its "First 60 minutes" list.
+
+The [Cheat Sheets](./chapters/7%20-%20Cheat%20Sheets/index.md) have triage commands, a timeline template and communication templates.
+
+---
+
+## Playbooks by incident type
+
+| Category | Playbooks |
+|---|---|
+| **Identity and email** | [Account takeover](./playbooks/account-takeover.md) · [Phishing](./playbooks/phishing.md) · [Business email compromise](./playbooks/business-email-compromise.md) · [Active Directory and Entra ID](./playbooks/active-directory-entra-compromise.md) · [Deepfake and social engineering](./playbooks/deepfake-social-engineering.md) |
+| **Cloud, SaaS and DevOps** | [AWS](./playbooks/aws.md) · [Azure](./playbooks/azure.md) · [Google Cloud](./playbooks/gcp.md) · [SaaS and OAuth abuse](./playbooks/saas-oauth-abuse.md) · [Kubernetes and containers](./playbooks/kubernetes-containers.md) · [Leaked secrets and CI/CD](./playbooks/leaked-secrets-and-cicd.md) · [Cryptojacking](./playbooks/cryptojacking.md) |
+| **Network** | [Network intrusion, lateral movement and C2](./playbooks/network-intrusion.md) · [DDoS](./playbooks/ddos.md) · [Edge devices and zero-days](./playbooks/zero-day-edge-device-exploitation.md) · [DNS and domain hijacking](./playbooks/dns-and-domain-hijacking.md) · [Wireless and rogue devices](./playbooks/wireless-and-rogue-devices.md) |
+| **Endpoint, server and application** | [Ransomware](./playbooks/ransomware.md) · [Malware](./playbooks/malware.md) · [Linux server](./playbooks/linux-server-compromise.md) · [Web application](./playbooks/web-application-compromise.md) · [RMM tool abuse](./playbooks/rmm-abuse.md) |
+| **Data** | [Data breach and exfiltration](./playbooks/data-breach-exfiltration.md) · [Extortion without encryption](./playbooks/extortion-without-encryption.md) |
+| **People, third party and physical** | [Insider threat](./playbooks/insider-threat.md) · [Supply chain and third party](./playbooks/supply-chain-third-party.md) · [Lost or stolen device and mobile](./playbooks/lost-stolen-device-and-mobile.md) · [Physical security](./playbooks/physical-security.md) |
+| **Specialty** | [OT and ICS](./playbooks/ot-ics.md) · [AI and LLM systems](./playbooks/ai-and-llm-systems.md) |
+
+---
+
+## The response loop
+
+The phases are numbered, but real incidents do not move in a straight line. New evidence sends you back: you scope, contain and eradicate, learn something, then scope again. Joshua Wright describes this well in the free book [Dynamic Incident Response](https://dynamicincidentresponse.com) (CC BY 4.0), and parts of this guide build on his work.
+
+```mermaid
+flowchart LR
+  P[1 Preparation] --> I[2 Identification]
+  I --> C[3 Containment]
+  C --> E[4 Eradication]
+  E --> R[5 Recovery]
+  R --> L[6 Lessons Learned]
+  E -. new evidence .-> I
+  R -. attacker returns .-> C
+  L -. improve .-> P
+```
 
 ---
 ## Preparation
@@ -146,28 +195,50 @@ Read More on the [Identification Chapter](./chapters/2%20-%20Identification/iden
 ---
 
 ## Containment
-The "containment" phase of incident response refers to the stage in which the primary objective is to limit the impact and scope of a security incident or breach. During this phase, the incident response team works swiftly to prevent further damage, isolate affected systems or areas, and mitigate the immediate risks associated with the incident. The containment phase is crucial in minimizing the potential harm caused by the incident and laying the foundation for subsequent recovery and remediation efforts.
+Stop the bleeding without destroying the evidence or tipping your hand before you understand the scope.
+
+1. **Decide the strategy.** Isolate now, or watch briefly while you finish scoping? Business risk decides, and someone with authority owns the call.
+2. **Preserve first.** Capture memory and volatile data before you change a system.
+3. **Isolate at every layer:** host, network, identity (accounts, sessions, tokens) and cloud (keys, roles, security groups).
+4. **Coordinate the cut.** Containing 3 of 5 footholds teaches the attacker what you can see.
+5. **Verify it worked,** then keep watching.
 
 Read More on the [Containment Chapter](./chapters/3%20-%20Containment/containment.md)
 
 ---
 
 ## Eradication
-The "eradication" phase of incident response is the stage where the incident response team focuses on completely removing the cause of the security incident or breach from the affected systems and infrastructure. The objective is to eliminate any remnants of the attacker's presence and ensure that the environment is secure and free from vulnerabilities that could be exploited in the future. The eradication phase typically follows the containment phase and precedes the recovery and lessons learned phases.
+Remove every way back in, not just the malware you noticed.
+
+1. **Find the root cause** before you declare anything clean.
+2. **Hunt persistence:** accounts, scheduled tasks, services, web shells, OAuth apps, mail rules, cloud roles and keys.
+3. **Rotate credentials in order,** starting with the systems that issue trust (identity and key management).
+4. **Rebuild from known-good** when you cannot prove a system is clean.
+5. **Close the door they used,** then look for the same hole everywhere else.
 
 Read More on the [Eradication Chapter](./chapters/4%20-%20Eradication/eradication.md)
 
 ---
 
 ## Recovery
-The "recovery" phase of incident response refers to the stage where the focus shifts towards restoring normal business operations and returning the affected systems, networks, and data to a fully functional and secure state. The recovery phase follows the containment and eradication phases and involves activities aimed at recovering from the impact of the incident and minimizing any disruption caused to the organization. Often companies move to the recovery phase before Containment and Eradication are complete, leading to ineffective incident response and delaying a normal operating state. Do not make this mistake.
+Restore the business in a controlled way. Companies often rush here before containment and eradication are complete, and end up responding twice. Do not make this mistake.
+
+1. **Restore by business priority,** from backups you have checked for the attacker.
+2. **Define "good" before you reconnect:** patched, hardened, credentials rotated, logging on.
+3. **Bring systems back in stages** with heightened monitoring.
+4. **Set exit criteria** so the incident ends on purpose, not by exhaustion.
 
 Read More on the [Recovery Chapter](./chapters/5%20-%20Recovery/recovery.md)
 
 ---
 
 ## Lessons Learned
-The "lessons learned" phase of incident response is a crucial step that occurs after the incident has been resolved and normal operations have been restored. This phase focuses on reflecting on the incident response process and identifying valuable insights, improvements, and best practices to enhance future incident response efforts. The primary goal is to learn from the incident, prevent similar incidents from occurring in the future, and strengthen the overall security posture of the organization.
+The cheapest security improvements you will ever find are sitting in your last incident.
+
+1. **Hold a blameless review** within 2 weeks, while memories are fresh.
+2. **Ask what slowed you down:** detection, access, logs, decisions or communication.
+3. **Give every action an owner and a date,** and track them to closure.
+4. **Feed it back** into your plan, detections, playbooks and tabletop exercises.
 
 Read More on the [Lessons Learned Chapter](./chapters/6%20-%20Lessons%20Learned/lessonslearned.md)
 
@@ -175,4 +246,21 @@ Read More on the [Lessons Learned Chapter](./chapters/6%20-%20Lessons%20Learned/
 
 ## Tools Index
 An amazing list of resources for an incident responder.
+
 [Tools Index](./tools.md)
+
+---
+
+## Keep this guide awesome
+
+Incident response changes constantly. Attackers move, portals get renamed, log retention changes and regulators publish new deadlines. **A stale playbook is worse than no playbook, because people trust it at 3 AM.**
+
+So help keep it current:
+
+- Found a dead link, a broken command or an outdated deadline? [Open an issue](https://github.com/hevnsnt/Awesome_Incident_Response/issues).
+- Learned something the hard way? Send a pull request. Your lesson may save someone else's weekend.
+- Used a playbook during an incident or exercise? Tell us what was missing, **without any sensitive details**.
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) to get started.
+
+*This guide is a starting point, not legal advice. Test commands before you need them, and confirm notification obligations with counsel.*

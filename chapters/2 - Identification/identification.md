@@ -1,6 +1,6 @@
 The Identify phase is the first critical step in the Incident Response (IR) process. The main purpose of this phase is to recognize that an incident has occurred, to define its nature and scope, and to initiate the incident response process.
 
-Although time is of the esssence, it is critical that before we __Declare an incident__, we identify the severity and impact of a security event. This section describes the best practices for building an effective Cyber Defense team, to ensure you are correctly monitoring the correct things in your environment to quickly detect events as they occur in your environment.
+Although time is of the essence, it is critical that before we __Declare an incident__, we identify the severity and impact of a security event. This section describes the best practices for building an effective Cyber Defense team, to ensure you are correctly monitoring the correct things in your environment to quickly detect events as they occur in your environment.
 
 In the Identify phase, organizations look for anomalies or suspicious activity that could indicate a security incident. This could include alerts from security systems, reports from users, unexpected system behavior, or results from regular security audits or checks. Being able to fully understand the scope of a security incident, we need evidence to review. When did this happen? How long ago? How many systems are impacted? Was anything exfiltrated/destroyed? Who did this?. All of these can be answered with an Awesome Logging strategy. The following is a good starting point of systems that should be logged, and logs should be located on a separate system and retained for at least 90 days.
 
@@ -52,7 +52,7 @@ If a user logs into it, you should have that log. Luckily for us, most of the au
 
 ### Servers (Cloud and On-prem)
 
-From: [Top 5 Log Sources You Should Be Ingesting but Probably Arn't](https://media.bitpipe.com/io_14x/io_147879/item_1961667/ReliaQuest-White-Paper-Top-5-Log-Sources-you-should-be-ingesting-but-pro....pdf)
+From: [Top 5 Log Sources You Should Be Ingesting but Probably Aren't](https://media.bitpipe.com/io_14x/io_147879/item_1961667/ReliaQuest-White-Paper-Top-5-Log-Sources-you-should-be-ingesting-but-pro....pdf)
 
 The prioritization of which often-overlooked log sources to ingest depends on many factors, so we’ve listed 
 the below items alphabetically, rather than ranking in order of importance. As a leading IT security provider, 
