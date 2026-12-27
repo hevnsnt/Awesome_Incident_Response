@@ -1,8 +1,8 @@
 # Lessons Learned
 
-The incident is over. The systems are back, the executives have stopped calling, and everyone is exhausted. The temptation now is to close the ticket, take a long weekend, and never think about this again.
+The systems are back, the executives have stopped calling, and everyone is exhausted. You will want to close the ticket, take a long weekend and forget this.
 
-Don't. This is the phase where the pain you just went through gets converted into something useful. An organization that skips it pays for the same incident twice, and the second one is usually worse because the attacker has had time to read your notes.
+Don't. This phase turns the pain into something useful. An organization that skips it pays for the same incident twice, and the second one is often worse.
 
 Lessons learned, which DAIR calls the **Debrief**, has 3 jobs:
 
@@ -10,9 +10,9 @@ Lessons learned, which DAIR calls the **Debrief**, has 3 jobs:
 2. **Understand why it happened,** including root causes and the contributing factors around them.
 3. **Change something,** so the next incident is shorter, cheaper or never happens.
 
-If you only produce a document, you did job 1 and skipped the two that matter.
+A document alone does job 1 and skips the two that matter.
 
-> **The phases loop.** Debrief starts after the response loop (scope, contain, eradicate, recover) has finished: no new indicators are turning up, and decision-makers agree it is time to wrap up. If new evidence appears during the debrief, go back around the loop. Then finish the debrief.
+> **The phases loop.** Debrief starts after the response loop (scope, contain, eradicate, recover) has finished: no new indicators are turning up, and decision-makers agree it is time to wrap up. If new evidence appears during the debrief, go back around the loop, then finish.
 
 ---
 
@@ -27,7 +27,7 @@ Before the debrief starts, confirm:
 
 ### Pick the depth of debrief
 
-Not every incident deserves a 40-page report. Match the effort to the incident, using thresholds you define *before* an incident (number of systems, data exposure, notification obligations, duration, business impact).
+Not every incident needs a 40-page report. Match effort to impact, using thresholds you set *before* an incident (systems affected, data exposure, notification duties, duration, business impact).
 
 | Type | When | What you produce |
 |---|---|---|
@@ -46,13 +46,13 @@ Incident documentation can become evidence in litigation, regulatory inquiries o
 - What should the report say about facts and root cause, and who may see it?
 - Is law enforcement or a regulator involved in a way that changes what you document?
 
-Candor and defensibility are not opposites, but you should decide the structure *before* you write, not after.
+Candor and defensibility can coexist, but decide the structure *before* you write.
 
 ---
 
 ## Step 2: Clean up what you created
 
-Incidents leave a mess. Some of it is an attack surface.
+Incidents leave a mess, and some of it is attack surface.
 
 **Evidence**
 
@@ -80,7 +80,7 @@ Incidents leave a mess. Some of it is an attack surface.
 
 ## Step 3: Build the single, true timeline
 
-During the response, your information lives in tickets, chat channels, email threads, shared docs, personal notes and heads. Collect it all now, while memories are fresh.
+Your information is scattered across tickets, chat, email, shared docs, personal notes and heads. Collect it now, while memories are fresh.
 
 1. **Gather:** tickets, chat exports, shared docs, emails, forensic reports, tool output, decision records, and communications to stakeholders. Ask every responder for their personal notes.
 2. **Assemble one timeline.** Use [the template in Cheat Sheets](../7%20-%20Cheat%20Sheets/index.md#incident-timeline-template). Put everything in **UTC**, with timezone noted for source systems.
@@ -88,7 +88,7 @@ During the response, your information lives in tickets, chat channels, email thr
 4. **Mark confidence.** Each event should say how you know: logged (high), artifact-based (medium), inferred (low), or reported by a person (check it).
 5. **Reconcile conflicts.** Clock skew, timezone mistakes and memory all produce disagreements. Resolve them or document them.
 6. **Walk the timeline with the key responders** and fix what they correct.
-7. **Record key decisions:** what was decided, by whom, what the alternatives were, and what information was available at the time. Include the decisions that turned out wrong. Judging them with hindsight is how a blameless review turns into a blame review, so record *what was known then*.
+7. **Record key decisions:** what was decided, by whom, what the alternatives were, and what information was available at the time. Include the decisions that turned out wrong. Hindsight turns a blameless review into a blame review, so record *what was known then*.
 
 A good timeline answers: when did the attacker get in, when did we detect it, when did we contain it, and when were we done? That feeds the metrics next.
 
@@ -124,7 +124,7 @@ Numbers are how you win budget and prove progress. Capture them consistently, in
 - Tooling and infrastructure costs
 - Any extortion payment (if applicable, and as advised by counsel)
 
-> **A word of caution on numbers.** "Time to detect" is only as good as your estimate of when the attacker got in. If you do not know, say "at least X." A confident wrong number is worse than an honest range.
+> **Caution on numbers.** "Time to detect" is only as good as your estimate of when the attacker got in. If you do not know, say "at least X." A confident wrong number is worse than an honest range.
 
 Track the trend across incidents, not just single values. One incident is an anecdote.
 
@@ -132,7 +132,7 @@ Track the trend across incidents, not just single values. One incident is an ane
 
 ## Step 4: Run the After-Action Review (AAR)
 
-The after-action review is the meeting where learning happens. Schedule it within 1 to 2 weeks of closing the incident, while the details are fresh and before everyone has moved on.
+The after-action review is where learning happens. Hold it within 1 to 2 weeks of closing the incident, while details are fresh.
 
 ### Set it up
 
@@ -146,14 +146,14 @@ The after-action review is the meeting where learning happens. Schedule it withi
 
 A blameless review focuses on **systems, processes and conditions**, not individuals. People make mistakes inside systems that allowed or encouraged them: unclear runbooks, missing controls, understaffing, alert fatigue, perverse incentives. "Bob should have caught it" is not a finding. "Our alert for this was routed to a mailbox nobody reads" is a finding.
 
-If a case of actual misconduct or repeated negligence surfaces, handle it **separately** through HR, not in the AAR. Mixing the two will ensure nobody tells you the truth next time.
+If a case of actual misconduct or repeated negligence surfaces, handle it **separately** through HR, not in the AAR. Mixing the two guarantees nobody tells you the truth next time.
 
 ### The 5 core questions
 
 1. **What was supposed to happen?** Compare against the IR plan, playbooks and procedures.
 2. **What actually happened?** Walk the timeline.
 3. **Why were they different?** Separate plan failures (the plan was wrong or missing) from execution failures (the plan was fine but not followed, or not followable).
-4. **What worked well?** Keep it. This question is not politeness: practices you do not name tend to get lost.
+4. **What worked well?** This is not politeness. Practices you do not name get lost.
 5. **What should we do differently?** Concrete, owned, dated.
 
 ### Questions to ask in the room
@@ -201,7 +201,7 @@ Add a short debrief to the ticket: what happened, what worked, what to fix, who 
 
 ### Formal: decide purpose and audience first
 
-Before writing, decide who reads this, what decisions it should inform, how widely it will be shared, and whether it needs to meet evidentiary standards. Check whether any regulatory or contractual obligation (HIPAA, PCI DSS, GDPR, customer contracts, cyber insurance) requires specific content or retention. Then decide whether you need one document or two. Usually, you need two.
+Before writing, decide who reads it, what decisions it informs, how widely it is shared and whether it must meet evidentiary standards. Check whether a regulation or contract (HIPAA, PCI DSS, GDPR, customer contracts, cyber insurance) requires specific content or retention. You usually need two documents.
 
 **The executive summary (1 to 3 pages)**
 
@@ -237,7 +237,7 @@ A report nobody acts on is just a document. Schedule a briefing with the people 
 - **Invite decision-makers**, not only the people who already agree.
 - **Walk the story:** timeline, impact, findings, then recommendations.
 - **Speak in risk and cost,** not tool names.
-- **Be honest** about what went well and what did not. Executives can tell when a report is polished into meaninglessness.
+- **Be honest** about what went well and what did not. Executives notice when a report is polished into meaninglessness.
 - **Leave room for questions,** and capture the decisions, approvals and action items live.
 - **Send the summary of decisions and action items within 24 to 48 hours.** Record what was approved, changed or deferred, and who owns each item.
 
@@ -245,7 +245,7 @@ A report nobody acts on is just a document. Schedule a briefing with the people 
 
 ## Step 7: Make the improvements actually happen
 
-Most lessons learned programs fail at this step. The AAR was great, the list was long, and 6 months later nothing has changed.
+Most lessons learned programs fail here. The AAR went well, the list was long, and 6 months later nothing has changed.
 
 **Put the recommendations in the same system the rest of the work lives in.** If your security roadmap is in a project tracker, the recommendations go there with owners and dates. A spreadsheet in a folder is a graveyard.
 
@@ -279,7 +279,7 @@ You can tell a lessons learned process worked if, after the next incident:
 - The same root cause did not bite you again.
 - The timeline was easier to build because you kept better notes.
 
-And if the next incident is an entirely new kind of problem, at least the team has a habit of learning from them.
+If the next incident is a new kind of problem, the team at least has the habit of learning from it.
 
 ---
 
@@ -319,7 +319,7 @@ And if the next incident is an entirely new kind of problem, at least the team h
 
 ## References
 
-- Joshua Wright, [*Dynamic Incident Response*](https://dynamicincidentresponse.com) (CC BY 4.0): Debrief activity. The debrief objectives, metric definitions, AAR questions and follow-up cadence in this chapter are adapted from his framework and rewritten in my own words.
+- Joshua Wright, [*Dynamic Incident Response*](https://dynamicincidentresponse.com) (CC BY 4.0): Debrief activity. The debrief objectives, metric definitions, AAR questions and follow-up cadence in this chapter are adapted from his framework and rewritten.
 - [NIST SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final), Incident Response Recommendations and Considerations for Cybersecurity Risk Management
 - [CISA Federal Government Cybersecurity Incident and Vulnerability Response Playbooks](https://www.cisa.gov/resources-tools/resources/federal-government-cybersecurity-incident-and-vulnerability-response-playbooks)
 - [MITRE ATT&CK](https://attack.mitre.org/)

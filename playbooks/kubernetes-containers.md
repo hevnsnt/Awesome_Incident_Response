@@ -11,7 +11,7 @@ The phases loop. Scope the blast radius (pod, node, namespace, cluster, cloud ac
 - Pods or Deployments you did not create, privileged pods, `hostPath` mounts, `hostNetwork`, or DaemonSets in `kube-system` that nobody owns.
 - New `ClusterRoleBinding` to `cluster-admin`, or a service account with new broad permissions.
 - API server audit log showing `exec`, `create pods`, or `get secrets` from an unfamiliar user or service account.
-- Cloud-side: the node's or pod's cloud credentials used from outside the cluster (metadata server or workload identity abuse). Go to the AWS, Azure or GCP playbook for that side.
+- Cloud-side: the node's or pod's cloud credentials used from outside the cluster (metadata server or workload identity abuse). Use the [AWS](aws.md), [Azure](azure.md) or [GCP](gcp.md) playbook for that side.
 - Images from unexpected registries or with changed digests.
 
 ## First 60 minutes
@@ -79,10 +79,10 @@ Capture state and logs first, then:
 ## Eradicate
 
 - Remove attacker workloads, CronJobs, DaemonSets, admission webhooks, RBAC bindings, and unknown ServiceAccounts after export.
-- Rebuild affected nodes from a known-good image. Do not clean a node that may have been escaped to.
+- Rebuild affected nodes from a known-good image. Do not clean a node the attacker may have escaped to. For a self-managed node you must triage in place, use the [Linux server compromise playbook](linux-server-compromise.md).
 - Rebuild images from source and sign them. Never repair a compromised image in place.
 - Rotate every secret the compromised identity could read, plus cloud credentials, registry credentials and CI tokens.
-- Fix the root cause: exposed API server or dashboard, vulnerable app (RCE), over-permissive RBAC, privileged pod, or a poisoned image ([supply chain and CI/CD playbook](leaked-secrets-and-cicd.md)).
+- Fix the root cause: exposed API server or dashboard, vulnerable app (RCE), over-permissive RBAC, privileged pod, or a poisoned image ([leaked secrets and CI/CD](leaked-secrets-and-cicd.md), [supply chain and third party](supply-chain-third-party.md)).
 - Re-scope. Check other clusters and namespaces that share images, credentials or CI.
 
 ## Recover
@@ -103,7 +103,7 @@ Capture state and logs first, then:
 - Deleting the pod, and losing the one artifact that mattered.
 - Fixing the container but not the service account, the node or the cloud role behind it.
 - Assuming NetworkPolicy works without checking the CNI.
-- Missing the CronJob or DaemonSet that brings the miner back.
+- Missing the CronJob or DaemonSet that brings the miner back (see [cryptojacking](cryptojacking.md)).
 - No audit logs, so nobody can say what was read.
 - Treating "the image was scanned" as proof of safety.
 

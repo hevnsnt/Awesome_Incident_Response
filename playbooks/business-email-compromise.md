@@ -14,9 +14,9 @@ The phases loop. If money already left, run the financial track (below) and the 
 - Sign-ins to the finance or executive mailbox from unfamiliar locations (see the [account takeover playbook](account-takeover.md)).
 - Vendor tells you they never sent the invoice, or your vendor was the one compromised.
 
-Two flavors, and the response differs:
+How it started decides the response. Two flavors:
 1. **Your mailbox was taken over.** You have a technical incident.
-2. **Spoofed or lookalike domain, no compromise.** You have a fraud and email-security incident. Check before you assume.
+2. **Spoofed or lookalike domain, no compromise.** You have a fraud and email-security incident. Check before you assume. If the request came by voice or video, see [deepfake and social engineering](deepfake-social-engineering.md).
 
 ## First 60 minutes
 
@@ -25,7 +25,7 @@ Two flavors, and the response differs:
 3. Call law enforcement per your counsel and insurer's instructions. Tell your cyber insurer early, since many policies require notice and may include a breach coach.
 4. Preserve the fraudulent emails in original form (`.eml` with full headers). Do not forward, which rewrites headers.
 5. Determine which flavor: pull message trace and header data for the fraud emails. Did they come from your tenant or an external lookalike?
-6. If a mailbox was accessed, run the account takeover steps: revoke sessions, review rules, export first.
+6. If a mailbox was accessed, run the [account takeover playbook](account-takeover.md): export rules and logs, then revoke sessions and review rules.
 7. Freeze payment-detail changes. Require out-of-band callback verification, on a number from your own records, for every pending change.
 8. Review every payment released in the last 30 days to the same vendor or payee.
 9. Contact the real vendor on a known number. They may be compromised too. Tell them what you found.
@@ -84,9 +84,9 @@ EmailEvents
 
 ## Eradicate
 
-- Remove malicious rules, forwards, delegates, OAuth consents and attacker-added MFA methods.
+- Remove malicious rules, forwards, delegates, OAuth consents ([SaaS and OAuth abuse](saas-oauth-abuse.md)) and attacker-added MFA methods.
 - Reset credentials and re-enroll MFA on every touched account.
-- Hunt for the same sender, IP and rule patterns on other mailboxes.
+- Find how the attacker got in. If it was a phishing email, follow the [phishing playbook](phishing.md). Hunt for the same sender, IP and rule patterns on other mailboxes.
 - Check the vendor side. If a partner is compromised, share indicators with them.
 
 ## Recover
@@ -100,19 +100,19 @@ EmailEvents
 
 - Bank (first), then cyber insurer, FBI IC3, legal counsel.
 - Affected vendors and customers, who may be a target of the same actor.
-- If personal data was in the mailbox (HR, payroll, health), breach notification laws may apply. Confirm deadlines with counsel.
+- If personal data was in the mailbox (HR, payroll, health), breach notification laws may apply. See the [data breach playbook](data-breach-exfiltration.md) and confirm deadlines with counsel.
 
 ## Common mistakes
 
 - Waiting for the forensics to finish before calling the bank.
 - Verifying a bank-detail change by replying to the email that asked for it.
-- Cleaning one mailbox and missing the second the attacker used.
+- Cleaning one mailbox and missing the second one the attacker used.
 - Assuming "no compromise" because no malware was found. BEC is mostly credentials and mail rules.
 - Not telling the vendor, who is likely being used against someone else too.
 
 ## References
 
-- FBI IC3, [Report a crime](https://www.ic3.gov) and the [IC3 annual report](https://ic3.gov/AnnualReport/Reports/2024_ic3report.pdf) section on the Recovery Asset Team
+- FBI IC3, [Report a crime](https://www.ic3.gov) and the [IC3 annual report](https://www.ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf) section on the Recovery Asset Team
 - Microsoft, [Get-InboxRule](https://learn.microsoft.com/en-us/powershell/module/exchange/get-inboxrule), [Search-UnifiedAuditLog](https://learn.microsoft.com/en-us/powershell/module/exchange/search-unifiedauditlog), [Get-TransportRule](https://learn.microsoft.com/en-us/powershell/module/exchange/get-transportrule)
 - Microsoft, [Audit solutions overview](https://learn.microsoft.com/en-us/purview/audit-solutions-overview)
 - MITRE ATT&CK, [T1114.003 Email Forwarding Rule](https://attack.mitre.org/techniques/T1114/003/)

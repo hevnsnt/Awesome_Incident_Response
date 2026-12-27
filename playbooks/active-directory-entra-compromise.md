@@ -7,7 +7,7 @@ The phases loop. In a directory compromise every scope step finds a new credenti
 ## Signs you have this
 
 - Unexpected members in Domain Admins, Enterprise Admins, Schema Admins, or Entra privileged roles.
-- Replication requests from a non-DC (DCSync). Event 4662 with replication-related rights on the domain object.
+- Replication requests from a non-DC (DCSync). Look for event 4662 on the domain object with the `DS-Replication-Get-Changes` (`1131f6aa-9c07-11d1-f79f-00c04fc2dcd2`) and `DS-Replication-Get-Changes-All` (`1131f6ad-9c07-11d1-f79f-00c04fc2dcd2`) rights, from an account that is not a DC.
 - Kerberos anomalies: bursts of 4769 service ticket requests with RC4 encryption (Kerberoasting), tickets with absurd lifetimes, or TGS use with no matching TGT (golden or silver ticket patterns).
 - `ntds.dit` copies, shadow copy creation on a DC, `ntdsutil` or `vssadmin` on a DC outside of change windows.
 - New or changed federation trust, new token-signing certificate, new domain added to the tenant, new credential on a high-privilege app registration or service principal.
@@ -21,10 +21,10 @@ The phases loop. In a directory compromise every scope step finds a new credenti
 2. Name an incident commander and a single Windows/identity lead who will make changes. Freeze every other admin change.
 3. Identify your Tier 0 assets: DCs, Entra Connect or cloud sync servers, ADFS, PKI/CA, PAM, backup servers, virtualization hosts for DCs, and your EDR console.
 4. Take forensic images or memory captures of at least one DC and the Entra Connect server if you can. If your DCs are virtual, snapshot the VM including memory.
-5. Preserve logs: export DC Security logs, centralize them, and confirm nothing is on a rolling 4-day overwrite.
+5. Preserve logs: export DC Security logs, centralize them, and check that no DC is about to overwrite its Security log.
 6. Export current membership of privileged groups and Entra privileged roles. You need a before-picture.
-7. Pull Entra audit and sign-in logs for privileged accounts. Retention is short (see Evidence).
-8. Inventory service principals, app registrations and their credentials. Note recent credential additions.
+7. Pull Entra audit and sign-in logs for privileged accounts. Retention is short (see Evidence). For a single hijacked admin account, start with [account takeover](account-takeover.md).
+8. Inventory service principals, app registrations and their credentials. Note recent credential additions. See [Azure](azure.md) and [SaaS and OAuth abuse](saas-oauth-abuse.md).
 9. Check emergency-access ("break glass") accounts. Confirm they are intact and still excluded correctly.
 10. Decide with leadership: rebuild plan, outage window, outside forensics. Do not start rotating secrets until the plan exists.
 
@@ -57,22 +57,23 @@ Get-ADGroupMember "Domain Admins" -Recursive | Select-Object Name, SamAccountNam
 Get-ADGroupMember "Enterprise Admins" -Recursive | Select-Object Name, SamAccountName
 
 # Recently created or modified accounts
-Get-ADUser -Filter 'whenCreated -gt "2026-01-01"' -Properties whenCreated | Select-Object Name, whenCreated
+$since = (Get-Date).AddDays(-30)
+Get-ADUser -Filter 'whenCreated -gt $since' -Properties whenCreated | Select-Object Name, whenCreated
 ```
 
 ```kusto
 // New credentials added to apps or service principals
 AuditLogs
 | where TimeGenerated > ago(30d)
-| where OperationName in ("Add service principal credentials","Update application - Certificates and secrets management")
+| where OperationName == "Add service principal credentials" or OperationName has "Certificates and secrets management"
 | project TimeGenerated, OperationName, InitiatedBy, TargetResources
 ```
 
-Mind the exact `OperationName` strings in your tenant. Pull a sample first and adjust.
+Operation names vary slightly by tenant and over time. Pull a sample first and adjust.
 
 ## Contain
 
-- Isolate compromised hosts at the network layer through EDR or switch ACLs, keeping them powered on so memory survives.
+- Isolate compromised hosts at the network layer through EDR or network ACLs, keeping them powered on so memory survives.
 - Block attacker infrastructure at the perimeter.
 - Disable and later reset known compromised accounts. Do it in one coordinated window.
 - Restrict logon rights of Tier 0 systems: admins log on only from clean privileged-access workstations.
@@ -103,7 +104,7 @@ Mind the exact `OperationName` strings in your tenant. Pull a sample first and a
 
 ## Notify
 
-- Executive team, legal and the cyber insurer early. A directory compromise often becomes a ransomware or data breach event.
+- Executive team, legal and the cyber insurer early. A directory compromise often becomes a [ransomware](ransomware.md) or [data breach](data-breach-exfiltration.md) event.
 - Regulators, customers and partners depend on what data was reachable. Confirm obligations and deadlines with counsel before you promise anything.
 - Law enforcement through your counsel or insurer.
 
@@ -112,8 +113,8 @@ Mind the exact `OperationName` strings in your tenant. Pull a sample first and a
 - Resetting `krbtgt` once, or twice back to back.
 - Resetting passwords while the attacker still has a DC. They simply steal the new ones.
 - Using the compromised domain for incident comms.
-- Cleaning the on-prem directory and forgetting the cloud app credentials and federation, so the attacker walks back in through Entra.
-- Declaring victory before the logs from a week of quiet.
+- Cleaning the on-prem directory and forgetting the cloud app credentials and federation, so the attacker walks back in through Entra ([Azure](azure.md), [SaaS and OAuth abuse](saas-oauth-abuse.md)).
+- Declaring victory before you have a week of quiet logs.
 
 ## References
 

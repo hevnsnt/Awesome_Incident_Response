@@ -17,7 +17,7 @@ The phases loop. Triage, scope the recipients, contain, then follow whatever the
 ## First 60 minutes
 
 1. Get the original message as `.eml` or `.msg` with full headers. Do not take a screenshot only.
-2. Triage: credential phish, malware, BEC lure, callback, or consent phish? The type decides the next playbook.
+2. Triage the type, since it decides the next playbook: credential phish ([account takeover](account-takeover.md)), malware ([malware](malware.md)), BEC lure ([BEC](business-email-compromise.md)), callback ([RMM abuse](rmm-abuse.md) if they get a remote tool installed), or consent phish ([SaaS and OAuth abuse](saas-oauth-abuse.md)).
 3. Detonate links and attachments in a sandbox, never on a corporate machine. Note redirects, final domain, and any kit fingerprints.
 4. Find every recipient: by `NetworkMessageId`, sender, subject, URL or attachment hash.
 5. Find every interaction: clicked, opened, entered credentials, downloaded, replied.
@@ -99,7 +99,7 @@ Pivot on sender IP, return-path, URL path patterns, and attachment hash. Check w
 - Internal: security, IT help desk, affected users, leadership if executives or finance were targeted.
 - External: your email provider or anti-phishing vendor (submit samples), the impersonated brand, and registrar or host for takedown.
 - If data was accessed through stolen credentials, breach obligations may apply. Confirm with counsel.
-- Government reporting channels vary by country. Check your national CERT or CISA equivalent for a reporting channel.
+- Government reporting channels vary by country. In the US, CISA and the FBI's [IC3](https://www.ic3.gov) take reports. Elsewhere, check your national CERT.
 
 ## Common mistakes
 

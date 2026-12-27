@@ -2,7 +2,7 @@
 
 > Use this playbook when someone gets, or tries to get, physical access to your facilities, equipment, or people: break-ins, tailgating, rogue devices on the network, tampered hardware, stolen equipment, and bad actors in server rooms or labs.
 
-People's safety comes first. Never send a staff member to "check on" a possible intruder. Security and police handle the people; you handle the digital consequences.
+People's safety comes first. Never send staff to "check on" a possible intruder. Security and police handle the people; you handle the digital consequences. For rogue network gear, see also [wireless and rogue devices](wireless-and-rogue-devices.md).
 
 ## Signs you have this
 
@@ -10,21 +10,21 @@ People's safety comes first. Never send a staff member to "check on" a possible 
 - Badge alerts: a badge used in two places at once, used by a terminated employee, or used at odd hours; doors held open.
 - Unknown people in secure areas, or a visitor who wandered off their escort.
 - An unknown device plugged into a network port, a USB port, a keyboard cable, or a printer: small boxes, USB sticks, wireless dongles, keyloggers.
-- New devices on a switch port, a rogue access point, or a 802.1X violation.
+- A new device on a switch port, a rogue access point, or an 802.1X violation.
 - Tampered ATM, kiosk, point-of-sale terminal, or card reader.
 - Dumpster-diving evidence: documents or drives missing from disposal.
-- Cameras or access control systems offline, or logs gaps for a period.
+- Cameras or access control systems offline, or gaps in their logs.
 - Surveillance of staff, or threats made in person.
 
 ## First 60 minutes
 
 1. **Safety first.** If anyone is in danger or an intruder may still be on site, call emergency services and building security. Do not confront anyone.
-2. **Secure the scene.** Keep people away from the affected area. Do not touch or unplug suspect devices yet. Photograph them where they are, with a scale and time.
+2. **Secure the scene.** Keep people away. Do not touch or unplug suspect devices. Photograph them in place, with a scale and the time.
 3. **Start a log and a chain of custody form** before anyone handles any item.
-4. **Preserve physical access and video data.** Ask security to export access control logs and CCTV for the window now. Many systems overwrite quickly. Confirm the actual retention.
+4. **Preserve access and video data.** Ask security to export access control logs and CCTV for the window now. Many systems overwrite quickly; confirm the real retention.
 5. **Identify what the person could have touched:** racks, workstations, network jacks, printers, paper files, meeting rooms, keys, badge stock.
 6. **List what is missing** (assets, badges, keys, documents, drives). Match to asset inventory and serial numbers.
-7. **Hunt for rogue network devices.** Compare active switch ports and MAC address tables against your inventory. On Cisco IOS, `show mac address-table` shows learned MAC addresses per port; check others with your vendor's equivalent.
+7. **Hunt for rogue network devices.** Compare active switch ports and MAC address tables against your inventory. On Cisco IOS, `show mac address-table` lists learned MAC addresses per port; other vendors have an equivalent.
 8. **Check logical access for any stolen badge, key, token, or device** using the [lost or stolen device playbook](lost-stolen-device-and-mobile.md).
 9. **Inform legal and HR** if staff, contractors, or visitors are involved.
 10. **Decide whether to involve law enforcement** with counsel. Make the report quickly if there was a crime.
@@ -39,7 +39,7 @@ People's safety comes first. Never send a staff member to "check on" a possible 
 | Network switch and NAC logs | New MACs, port up/down, 802.1X failures | Switch and NAC logs, MAC address tables | Tables change quickly. Capture them. |
 | DHCP, DNS, firewall | What the rogue device did | DHCP leases, DNS and proxy logs by IP | Short retention. |
 | Physical items | Rogue device, tools, dropped USB | Bag, tag, photograph, seal; chain of custody; do not plug in | Handling changes forensic value. |
-| Endpoint logs | USB insertion and keystroke injection | Windows event 6416; EDR USB events | Local logs roll over. |
+| Endpoint logs | USB insertion and keystroke injection | Windows Security event 6416 (needs the Audit PNP Activity policy); EDR USB events | Local logs roll over. |
 | Witness statements | Descriptions, behavior, pretext | Written statements soon after | Memory fades. |
 
 ## Scope
@@ -56,13 +56,14 @@ Pivots: for any rogue device, find its MAC address and trace it through switch l
 
 ## Contain
 
-- **Do not power off or unplug a suspect device until it is photographed, documented, and you decide how to capture it.** Powering off loses volatile state and may trigger tamper responses. But if it is live on your network and harmful, isolate the switch port (shut down the port or move it to a quarantine VLAN) rather than pulling the cable; keep the device powered.
-- Disable badges and keys that were stolen, cloned, or used suspiciously. Suspend, do not delete, so the audit log stays.
+> **Warning:** Do not power off or unplug a suspect device until it is photographed, documented, and you have decided how to capture it. Powering off loses volatile state and may trigger tamper responses. If it is live and harmful, shut down the switch port or move it to a quarantine VLAN instead of pulling the cable, and keep the device powered.
+
+- Disable stolen, cloned, or suspiciously used badges and keys. Suspend rather than delete, so the audit log stays.
 - Re-key or re-code locks where keys were lost.
 - Reset passwords and tokens for any user whose workstation was tampered with or whose credentials were visible.
 - Increase patrols, require escorts, and brief staff on challenge procedures.
-- **Do not tip off an insider:** if a badge was used by an employee who may be involved, coordinate with HR and legal before disabling it.
-- Replace tampered hardware; do not trust a device you cannot verify.
+- If an employee who may be involved used a badge, coordinate with HR and legal before disabling it, so you do not tip off an insider. See [insider threat](insider-threat.md).
+- Replace tampered hardware. Do not trust a device you cannot verify.
 
 ## Eradicate
 

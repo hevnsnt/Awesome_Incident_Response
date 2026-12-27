@@ -2,29 +2,29 @@
 
 > Use this playbook when you have evidence, or a credible claim, that someone copied data out of your environment: cloud storage, SaaS, databases, file shares, mailboxes. Start here even if you do not yet know what data it was.
 
-Phases loop. You will scope, contain, and eradicate, then new evidence shows a second bucket or a second account, and you go around again. That is normal. Do not wait for a final answer before you start the legal clock thinking (see [Notify](#notify)).
+Phases loop. You scope, contain, and eradicate, then new evidence shows a second bucket or account and you go around again. Do not wait for a final answer before you think about the legal clock (see [Notify](#notify)).
 
 ## Signs you have this
 
-- Large or unusual outbound transfers: proxy, firewall, NetFlow, or cloud egress spikes, especially to storage services you do not use (personal cloud storage, file-sharing sites, `rclone`/`mega` style traffic).
+- Outbound spikes in proxy, firewall, NetFlow, or cloud egress data, especially to storage you do not use (personal cloud storage, file-sharing sites, `rclone` or MEGA style traffic).
 - Bulk downloads in SaaS: hundreds of `FileDownloaded` or `FileSyncDownloadedFull` events from one account in Microsoft 365, mass export from a CRM, mass `GetObject` calls on S3.
 - Archive creation on servers or workstations (`.zip`, `.7z`, `.rar`, `.tar.gz`) in odd directories, followed by outbound traffic.
 - Database dumps, new read-only replicas, or snapshots shared to an unknown account.
-- A third party tells you: a researcher, a customer who got phishing mail with their own data in it, a regulator, law enforcement, or a leak site listing.
+- A third party tells you: a researcher, a customer phished with their own data, a regulator, law enforcement, or a leak site listing.
 - An extortion email with sample data. If that is the main event, also open [Extortion without encryption](extortion-without-encryption.md).
 
 ## First 60 minutes
 
-1. **Declare an incident and open a log.** Who, what, when, source of the report. Timestamps in UTC. Everything you do goes in the log.
-2. **Loop in legal now.** Ask counsel whether the investigation should run under privilege (forensic firm engaged through counsel). Do this before you write "data stolen" in chat or email.
-3. **Freeze the evidence that expires.** Export or snapshot logs that roll over: cloud audit logs, proxy logs, VPN logs, SaaS audit exports. Check retention on each source (table below).
-4. **Identify the suspected path:** which account, host, API key, or service. Write down your hypothesis, then try to break it.
-5. **Pull the "what could they reach" list** for that identity: file shares, buckets, databases, mailboxes, SaaS apps. This is your maximum exposure, not your confirmed loss.
-6. **Check whether the access is still live.** Active sessions, tokens, and keys. Do not revoke yet if you have not captured evidence and agreed a plan; see [Contain](#contain).
-7. **Pull your data map.** Which of those systems hold regulated data (personal data, health data, payment data, trade secrets, customer contract data)? If you have no data map, ask the system owners, and write down what you learn.
-8. **Start the notification clock tracker** (who, which regime, "aware" time, "determination" time). See [Notify](#notify).
-9. **Brief the incident commander and legal** with: what we know, what we do not, next check-in time.
-10. **Preserve, then contain.** Image or snapshot the suspect host and cloud volumes before wiping anything.
+1. **Declare an incident and open a log:** who, what, when, source of the report. Use UTC. Log every action.
+2. **Loop in legal now.** Ask whether the investigation should run under privilege (forensic firm engaged through counsel) before anyone writes "data stolen" in chat or email.
+3. **Freeze evidence that expires.** Export logs that roll over: cloud audit, proxy, VPN, SaaS audit. Check retention per source (table below).
+4. **Name the suspected path** (account, host, API key, or service). Write your hypothesis down, then try to break it.
+5. **List what that identity could reach:** shares, buckets, databases, mailboxes, SaaS apps. This is maximum exposure, not confirmed loss.
+6. **Check whether access is still live:** sessions, tokens, keys. Do not revoke until evidence is captured and a plan is agreed; see [Contain](#contain).
+7. **Pull your data map.** Which of those systems hold regulated data (personal, health, payment, trade secrets, contract data)? With no data map, ask the system owners and write down the answers.
+8. **Start a notification clock tracker:** regime, "aware" time, "determination" time. See [Notify](#notify).
+9. **Brief the incident commander and legal:** what we know, what we do not, next check-in time.
+10. **Preserve, then contain.** Image or snapshot suspect hosts and cloud volumes before wiping anything.
 
 ## Evidence to collect
 
@@ -42,45 +42,45 @@ Phases loop. You will scope, contain, and eradicate, then new evidence shows a s
 
 ## Scope
 
-Answer these in order, and keep a table of "confirmed / suspected / ruled out".
+Answer these in order. Keep a table of confirmed, suspected, and ruled out.
 
 - **How did they get in?** Phished credentials, stolen token, exposed key, vulnerable internet-facing app, insider, vendor.
-- **What did they access vs. what did they take?** Access logs prove access. Only egress or download logs prove copying. Say which you have.
+- **What did they access versus take?** Access logs prove access. Only egress or download logs prove copying. Say which you have.
 - **Which records, which people, which jurisdictions?** You need counts and residency by state or country for notification.
 - **What fields?** Names alone are different from names plus SSNs, health data, or credentials.
-- **Was the data encrypted, and was the key reachable?** Many laws and HHS guidance treat properly encrypted data as outside the trigger only if the key was not also compromised.
-- **Did they copy it more than once, to more than one place?** Look for second staging hosts and second cloud accounts.
-- **Is the data now public?** Search leak sites, paste sites, and code repos (a threat-intel vendor can help).
+- **Was the data encrypted, and was the key reachable?** Many laws and HHS guidance exempt properly encrypted data only if the key was not also compromised.
+- **Did they copy it more than once?** Look for second staging hosts and cloud accounts.
+- **Is the data public?** Search leak sites, paste sites, and code repos (a threat-intel vendor can help).
 
-Pivots: take every attacker IP, user agent, token ID, and session ID, and search them across all log sources. Search for the same archive filename or size on other hosts. Look at what the compromised identity did in the 7 days **before** the first alert.
+Pivots: search every attacker IP, user agent, token ID, and session ID across all log sources. Search for the same archive filename or size on other hosts. Review what the compromised identity did in the 7 days **before** the first alert.
 
 ## Contain
 
-- **Capture before you cut.** Revoking a session or killing a connection can end your view of live attacker activity and, for processes, destroy memory evidence.
-- **Tipping off:** an attacker with multiple footholds will notice a partial reset and move or burn the others. Where you can, prepare the full containment (accounts, tokens, keys, network blocks) and execute it together.
-- Disable or reset the compromised identity; revoke refresh tokens and sessions (Entra: `Revoke-MgUserSignInSession`; Okta: clear user sessions); rotate API keys and secrets the identity could read.
-- Remove public or cross-account sharing on the exposed storage. Take a copy of the policy first.
-- Block exfil destinations at proxy, firewall, and DNS. Block, do not just alert.
-- Isolate staging hosts with EDR network isolation rather than powering off. Power-off loses memory.
-- If a third party is the source of the leak, ask them to stop sharing and preserve logs. Send that request in writing.
+> **Warning:** Capture before you cut. Revoking a session or killing a process can end your view of the attacker and destroy memory evidence. An attacker with several footholds will notice a partial reset and move or burn the rest, so prepare full containment (accounts, tokens, keys, network blocks) and execute it together.
+
+- Disable or reset the compromised identity, revoke refresh tokens and sessions (Entra: `Revoke-MgUserSignInSession`; Okta: clear user sessions); rotate API keys and secrets the identity could read.
+- Remove public or cross-account sharing on exposed storage. Copy the policy first.
+- Block exfiltration destinations at proxy, firewall, and DNS. Block, do not just alert.
+- Isolate staging hosts with EDR network isolation, not power-off, which loses memory.
+- If a third party leaked the data, ask them in writing to stop sharing and preserve logs.
 
 ## Eradicate
 
 - Remove persistence found during scoping: new accounts, OAuth app consents, forwarding rules, scheduled tasks, cloud IAM users, access keys.
-- Rotate every credential the attacker could have read, not just the one they used. Secrets in config files, CI variables, and password vaults count.
+- Rotate every credential the attacker could have read, not just the one they used. Config files, CI variables, and password vaults count.
 - Fix the entry point (patch, close the exposure, require phishing-resistant MFA).
-- Re-sweep for the indicators you gathered after the fix. If they come back, you missed something: loop back to scope.
+- Re-sweep for your indicators after the fix. If they return, you missed something; loop back to scope.
 
 ## Recover
 
-- Restore normal sharing and access with least-privilege review rather than reverting to the old, too-open configuration.
+- Restore sharing and access with a least-privilege review, not the old too-open configuration.
 - Turn on the logs you wished you had (S3 data events, DB audit, mailbox audit tier).
-- **Validation:** no attacker IPs or tokens in logs for at least 2 full business cycles (your own definition; write it down); egress baselines normal; all rotated credentials confirmed rotated; detections for the original technique tested.
+- **Validation:** no attacker IPs or tokens in logs for at least 2 full business cycles (define it and write it down); egress baselines normal; all rotated credentials confirmed rotated; detections for the original technique tested.
 - **Monitoring:** watch for the stolen data surfacing (leak sites, credential stuffing against your users, phishing that uses the stolen data).
 
 ## Notify
 
-Confirm every item with counsel. Clocks differ on what starts them ("aware," "discovery," "determination of materiality").
+Confirm every item with counsel. Clocks start on different triggers: "aware," "discovery," or "determination of materiality."
 
 | Regime | Deadline (status checked December 27, 2026) |
 |---|---|
@@ -95,12 +95,12 @@ Also consider: card brands and your acquirer (contract), customers (contract), i
 
 ## Common mistakes
 
-- Telling people "no evidence of exfiltration" when the real answer is "we had no logging that could show it."
-- Treating the clock as starting at "confirmed" instead of "aware" or "discovery."
+- Saying "no evidence of exfiltration" when the truth is "we had no logging that could show it."
+- Starting the clock at "confirmed" instead of "aware" or "discovery."
 - Resetting one account and declaring victory.
 - Wiping the staging host before imaging it.
 - Writing speculation about scope in email or chat outside privilege.
-- Notifying the regulator in one country and forgetting the others where affected people live.
+- Notifying one country's regulator and forgetting the others where affected people live.
 
 ## References
 

@@ -2,17 +2,17 @@
 
 > Use this when a Google Cloud project, service account, Compute Engine VM, or Cloud Storage data is compromised or abused. For Workspace user accounts, see the [account takeover playbook](account-takeover.md).
 
-The phases loop. Scope, contain, eradicate, then scope again when audit logs show a new service account or project. Method adapted from Joshua Wright's [Dynamic Incident Response](https://dynamicincidentresponse.com) (CC BY 4.0), including its cloud chapter.
+The phases loop. Scope, contain, eradicate, then scope again when audit logs show a new service account or project. For GKE, add [Kubernetes and containers](kubernetes-containers.md). Method adapted from Joshua Wright's [Dynamic Incident Response](https://dynamicincidentresponse.com) (CC BY 4.0), including its cloud chapter.
 
 ## Signs you have this
 
-- Security Command Center findings for anomalous IAM grants, service account key creation, or crypto mining.
+- Security Command Center findings for anomalous IAM grants, service account key creation, or [crypto mining](cryptojacking.md).
 - Service account keys created (`CreateServiceAccountKey`) outside your normal pipeline, or a key in a public repo.
 - New IAM bindings granting Owner or Editor, or `setIamPolicy` calls from an unfamiliar principal.
 - Compute instances in regions you do not use, large GPU machine types, or new projects in your organization.
 - Logging sinks deleted or excluded, or `_Default` bucket retention shortened.
 - Service account used from an IP outside Google Cloud when it should only run inside.
-- Unexpected activity by a service account on the VM metadata server (token theft through SSRF).
+- A VM's service account token used from outside the VM, which suggests theft through SSRF against the metadata server.
 
 ## First 60 minutes
 
@@ -67,10 +67,10 @@ Capture evidence first, then:
 
 - **Service account key:** disable, do not delete: `gcloud iam service-accounts keys disable KEY_ID --iam-account=SA_EMAIL`. You can re-enable if you break something, and the record remains.
 - **Service account:** `gcloud iam service-accounts disable SA_EMAIL` blocks it completely. Expect pipeline failures.
-- **User or admin:** suspend or reset in Cloud Identity or Workspace, which resets cookies and OAuth tokens.
+- **User or admin:** suspend the user in Cloud Identity or Workspace. Suspending resets sign-in cookies and OAuth tokens.
 - **IAM bindings:** remove attacker-added bindings after export. Remove broad inherited grants only if you know the blast radius.
-- **VM:** add a network tag that matches a deny-all firewall rule (`gcloud compute instances add-tags`) to isolate it, and swap its service account if needed with `gcloud compute instances set-service-account`. Check the command reference for whether the VM must be stopped. Snapshot and capture memory first either way.
-- **Org policy:** turn on constraints that block service account key creation going forward.
+- **VM:** add a network tag that matches a deny-all firewall rule (`gcloud compute instances add-tags`) to isolate it. Give the rule a higher priority (lower number) than any allow rule, and deny egress as well as ingress. If you must swap its service account, use `gcloud compute instances set-service-account`, which may require stopping the VM (confirm in the command reference). Snapshot and capture memory first either way.
+- **Org policy:** enable `constraints/iam.disableServiceAccountKeyCreation` to block new service account keys.
 
 > **Warning:** Stopping a VM destroys memory. Changing its service account may require a stop. Capture first.
 
@@ -98,7 +98,7 @@ Capture evidence first, then:
 
 - Internal: security, platform owners, finance, legal.
 - Google Cloud support, per your support tier.
-- Customers and regulators depend on data reachable, and gaps in Data Access logs matter here. Confirm deadlines with counsel.
+- Customers and regulators depend on the data reachable, and gaps in Data Access logs matter here. See the [data breach playbook](data-breach-exfiltration.md) and confirm deadlines with counsel.
 
 ## Common mistakes
 

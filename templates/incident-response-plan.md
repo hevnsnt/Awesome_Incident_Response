@@ -1,6 +1,6 @@
 # Incident Response Plan (Template)
 
-> A complete, fill-in-the-blanks IRP. Copy this file, replace every `<PLACEHOLDER>`, delete what does not apply, get it signed by an executive, and **exercise it**. A plan nobody has rehearsed is a work of fiction.
+> A fill-in-the-blanks IRP. Copy this file, replace every `<PLACEHOLDER>`, delete what does not apply, get an executive to sign it, and **exercise it**. A plan nobody has rehearsed is fiction.
 
 How to use this template:
 
@@ -23,7 +23,7 @@ Version: `<1.0>`  Owner: `<NAME, TITLE>`  Approved by: `<EXECUTIVE>`  Approval d
 
 ## 2. Response model
 
-Incident response runs in six phases, and they **loop**. You scope, contain, and eradicate, and then new evidence shows more affected systems, and you go around again. Do not wait for a complete picture before acting, and do not close an incident until the last loop finds nothing new.
+Incident response runs in six phases, and they **loop**. You scope, contain, and eradicate, and then new evidence shows more affected systems, and you go around again. Act before you have the full picture. Close the incident only when the last loop finds nothing new.
 
 1. **Preparation:** people, tools, access, logging, contacts, exercises.
 2. **Identification:** detect, verify, triage, declare, set severity.
@@ -53,7 +53,7 @@ Scope-contain-eradicate looping follows the dynamic approach in Joshua Wright's 
 
 ## 4. Severity matrix
 
-Assign severity at declaration and re-assess at every status update. Go **up** early. Downgrading is cheap, a late escalation is not. If two rows fit, pick the higher.
+Assign severity at declaration and re-assess at every status update. Go **up** early. Downgrading is cheap. Late escalation is not. If two rows fit, pick the higher.
 
 | Severity | Criteria (any one) | Examples | Initial response time | Who is told | Update cadence |
 |---|---|---|---|---|---|

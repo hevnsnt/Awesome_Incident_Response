@@ -2,11 +2,11 @@
 
 > Use this playbook when someone is using your compute (servers, cloud accounts, containers, endpoints, browsers) to mine cryptocurrency without permission.
 
-Mining itself is an annoyance. The access that let the miner in is the incident. Miners are often dropped by commodity attackers who got in through an exposed service or a leaked key, and the same foothold can be used for something worse. Treat it as an intrusion first and a performance problem second.
+The mining is an annoyance. The access that let the miner in is the incident. Commodity attackers usually get in through an exposed service or a leaked key, and the same foothold can serve something worse. Treat it as an intrusion first and a performance problem second. Related: [Linux server compromise](linux-server-compromise.md), [malware](malware.md), [AWS](aws.md), [Kubernetes and containers](kubernetes-containers.md).
 
 ## Signs you have this
 
-- Sustained high CPU or GPU use with no matching workload; fans screaming; slow servers.
+- Sustained high CPU or GPU use with no matching workload, loud fans, slow servers.
 - A cloud bill or quota spike: new instances in regions you do not use, large GPU instances, new container clusters, serverless functions running at maximum.
 - Cloud provider alerts: for example Amazon GuardDuty `CryptoCurrency:EC2/BitcoinTool.B!DNS` when an instance queries a domain tied to mining ([GuardDuty crypto findings](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_crypto.html)).
 - Outbound connections to mining pools (Stratum protocol) or DNS lookups for pool domains.
@@ -18,16 +18,16 @@ Mining itself is an annoyance. The access that let the miner in is the incident.
 
 ## First 60 minutes
 
-1. **Do not just kill the process.** The miner is evidence and it will be restarted by whatever persistence put it there. Capture first.
-2. **Identify the affected systems:** hosts, VMs, containers, cloud accounts and regions, build runners. Use EDR, cloud inventory, and billing.
-3. **Capture volatile evidence** on a live host (Linux examples below) or take a memory image and a disk snapshot.
-4. **Find the initial access.** Exposed service, leaked cloud key, weak password, vulnerable app, malicious package or image. Check this before you clean.
-5. **For cloud:** review IAM activity for the key or role used to launch the resources (see evidence table) and **preserve CloudTrail** for the window.
-6. **Check for credential theft.** Miners from capable actors often also grab cloud credentials, SSH keys, and environment variables. Assume secrets on the host are exposed.
-7. **Cap the cost.** Set budget alarms and service quotas; stop but do not delete new instances (stopping keeps disks for forensics; terminating can lose them).
+1. **Do not just kill the process.** It is evidence, and the persistence that started it will restart it. Capture first.
+2. **Identify affected systems:** hosts, VMs, containers, cloud accounts and regions, build runners. Use EDR, cloud inventory, and billing.
+3. **Capture volatile evidence** on a live host (Linux commands in the Evidence table) or take a memory image and a disk snapshot.
+4. **Find the initial access** before you clean: exposed service, leaked cloud key, weak password, vulnerable app, malicious package or image.
+5. **In cloud,** review IAM activity for the key or role that launched the resources (see Evidence) and **preserve CloudTrail** for the window.
+6. **Check for credential theft.** Capable actors often grab cloud credentials, SSH keys, and environment variables too. Assume secrets on the host are exposed.
+7. **Cap the cost.** Set budget alarms and service quotas. Stop, do not terminate, new instances: stopping keeps the disks for forensics (it does lose memory, so capture first if you can).
 8. **Block the mining pool destinations** at DNS and egress.
-9. **Plan the containment** so you cut persistence and access in the same window. See Contain.
-10. **Log the timeline** for cost recovery and any claim with your cloud provider.
+9. **Plan containment** so you cut persistence and access in one window. See [Contain](#contain).
+10. **Log the timeline** for cost recovery and any provider claim.
 
 ## Evidence to collect
 
@@ -57,17 +57,18 @@ Pivots: file hash of the miner across EDR; the pool or wallet address in config 
 
 ## Contain
 
-- **Capture first,** then stop. Killing a miner without capturing loses the command line, config (with wallet), and parent process. Kill the parent and the persistence too, or it respawns.
-- **Isolate at the network level** (EDR isolation, security group quarantine, a blocked egress policy) rather than rebooting. A reboot clears memory evidence.
+> **Warning:** Capture first, then stop. Killing a miner before capture loses its command line, config (with wallet), and parent process. Kill the parent and the persistence too, or it respawns.
+
+- **Isolate at the network level** (EDR isolation, security group quarantine, blocked egress), not by rebooting. A reboot clears memory evidence.
 - **Cloud:** disable or restrict the compromised access key or role (deactivate, do not delete, so you keep the trail). Revoke active sessions. Apply a deny policy or service control policy for the regions and instance types the attacker used. Stop instances instead of terminating if you need disks.
 - Close the entry point: remove public exposure of Docker, Kubernetes, Redis, Jenkins, and other management interfaces; restrict with allow-lists.
 - Rotate credentials found on the host, including cloud keys, SSH keys, tokens, and environment secrets.
 - Block pool domains and IPs at DNS and egress. This also alerts you if anything restarts.
-- Don't tip off a capable attacker unnecessarily: if you suspect more than commodity mining, plan the cutover so that persistence, access, and credentials are all removed in one pass.
+- If you suspect more than commodity mining, avoid tipping off the attacker: remove persistence, access, and credentials in one pass.
 
 ## Eradicate
 
-- Rebuild from known-good images wherever possible. Cleaning miners in place often misses rootkits (`ld.so.preload`), extra SSH keys, and cron entries.
+- Rebuild from known-good images wherever possible. Cleaning in place often misses rootkits (`ld.so.preload`), extra SSH keys, and cron entries.
 - Remove persistence: cron jobs, systemd units and timers, scheduled tasks, WMI subscriptions, registry run keys, authorized keys, startup scripts, malicious container images and tags.
 - Delete unauthorized cloud resources after evidence capture: instances, clusters, functions, IAM users and roles, access keys, security group changes.
 - Patch the exploited software; fix weak or default credentials.
@@ -93,7 +94,7 @@ Confirm with counsel. Pure cryptojacking with no data access normally does not t
 
 ## Common mistakes
 
-- Killing the process and moving on. It comes back, and you never learned how it got in.
+- Killing the process and moving on. It comes back, and you never learn how it got in.
 - Terminating cloud instances and losing the disks.
 - Deleting the access key instead of deactivating it, then losing the trail.
 - Only checking one region.

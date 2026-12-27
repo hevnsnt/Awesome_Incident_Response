@@ -5,7 +5,7 @@ This guide is only as good as its last update. Small fixes count: a corrected co
 ## What we need most
 - Commands, portal paths and log names that have changed
 - New or changed notification deadlines, with a link to the primary source
-- Incident types or cloud and SaaS platforms we do not cover
+- Incident types, and cloud and SaaS platforms, that we do not cover
 - Lessons from exercises and real incidents, fully sanitized
 
 ## Ground rules
@@ -14,14 +14,14 @@ This guide is only as good as its last update. Small fixes count: a corrected co
 3. **Never include real victim data,** internal hostnames, credentials or anything under NDA.
 4. **Keep it actionable.** Checklists and queries beat essays.
 5. **Write in your own words** and credit what you adapt.
-6. **Vendors are welcome,** but disclose your affiliation. Resources should be useful without an account or payment.
+6. **Vendors are welcome,** but disclose your affiliation. Resources must be useful without an account or payment.
 
-## How
+## How to contribute
 1. Fork the repo and create a branch.
-2. Make your change. New playbooks follow the section layout of the [ransomware playbook](./playbooks/ransomware.md) and get a row in the README table.
-3. Open a pull request saying what changed and how you checked it.
+2. Make your change. A new playbook follows the section layout of the [ransomware playbook](./playbooks/ransomware.md) and gets a row in the README table.
+3. Open a pull request that says what changed and how you checked it.
 
-Not a Git person? [Open an issue](https://github.com/hevnsnt/Awesome_Incident_Response/issues) and describe it.
+Not a Git person? [Open an issue](https://github.com/hevnsnt/Awesome_Incident_Response/issues) and describe the fix.
 
 ## License
 Contributions are accepted under the repository [LICENSE](./LICENSE).

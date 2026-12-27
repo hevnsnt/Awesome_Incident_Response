@@ -1,6 +1,6 @@
 # Azure
 
-> Use this when an Azure subscription, a managed identity or service principal, a VM, a storage account, or a Key Vault is compromised or abused. For the user identity side of Entra ID, pair this with the [account takeover](account-takeover.md) and [Entra compromise](active-directory-entra-compromise.md) playbooks.
+> Use this when an Azure subscription, a managed identity or service principal, a VM, a storage account, or a Key Vault is compromised or abused. For the user identity side of Entra ID, pair this with the [account takeover](account-takeover.md) and [Entra compromise](active-directory-entra-compromise.md) playbooks. For AKS, add [Kubernetes and containers](kubernetes-containers.md). For mining, see [cryptojacking](cryptojacking.md).
 
 The phases loop. Scope, contain, eradicate, and return to scope when the Activity Log shows a new role assignment or identity. Method adapted from Joshua Wright's [Dynamic Incident Response](https://dynamicincidentresponse.com) (CC BY 4.0), including its cloud chapter.
 
@@ -45,7 +45,7 @@ The phases loop. Scope, contain, eradicate, and return to scope when the Activit
 - What did it do on the control plane? Filter the Activity Log by caller and by operation names such as role assignment writes, VM run commands, key listing and policy changes.
 - Which data-plane resources did it reach: storage keys listed, secrets read, databases queried?
 - Which other identities, role assignments, service principals, runbooks, Logic Apps or automation accounts did it create or modify?
-- Did the attacker pivot into Entra (consent grants, new app registrations) or into on-prem via hybrid connectors?
+- Did the attacker pivot into Entra (consent grants, new app registrations, see [SaaS and OAuth abuse](saas-oauth-abuse.md)) or into on-prem via hybrid connectors?
 
 ```bash
 # Control-plane actions by one caller, last 30 days
@@ -64,9 +64,9 @@ Capture evidence first, then:
 
 - **User:** revoke sessions (`Revoke-MgUserSignInSession -UserId user@contoso.com`), reset credentials, remove MFA methods you did not see the user add.
 - **Service principal or app:** disable the service principal (in the Entra portal, set "Enabled for users to sign in" to No) and remove the added credentials with `az ad sp credential delete`. Capture the credential list first.
-- **Role assignments:** remove attacker-created assignments after exporting them. Add a deny assignment or reduce roles where you cannot disable the identity yet.
+- **Role assignments:** remove attacker-created assignments after exporting them. If you cannot disable the identity yet, reduce its roles to the minimum.
 - **VMs:** restrict network access with a network security group rule that blocks inbound and outbound for the instance, rather than shutting it down. Snapshot the disk.
-- **Storage and Key Vault:** rotate access keys and revoke SAS tokens by rotating the key that signed them. Restrict network access to private endpoints or trusted IPs.
+- **Storage and Key Vault:** rotate access keys. That revokes any SAS token signed with the old key (user delegation SAS tokens are revoked by revoking the user delegation keys). Restrict network access to private endpoints or trusted IPs.
 - **Logging:** re-enable diagnostic settings if the attacker disabled them. Note the gap.
 
 > **Warning:** Stopping or deallocating a VM destroys volatile memory. Capture memory with your EDR or agent first if the case warrants it.

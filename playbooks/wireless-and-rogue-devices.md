@@ -1,9 +1,9 @@
 # Wireless and Rogue Devices
 > Use this when you find an unauthorized access point, evil twin, implanted network device, or unknown device on the wired or wireless network.
 
-Phases loop. Scope, contain, eradicate, then repeat whenever new evidence expands the picture (the [DAIR](https://dynamicincidentresponse.com) loop by Joshua Wright). Do not wait for a perfect scope before you contain, and do not declare eradication until a scoping pass finds nothing new.
+Phases loop: scope, contain, eradicate, and repeat whenever new evidence widens the picture (the [DAIR](https://dynamicincidentresponse.com) loop by Joshua Wright). Do not wait for a perfect scope before you contain. Do not declare eradication until a scoping pass finds nothing new.
 
-Physical devices create a physical-world problem: somebody walked in, or an insider plugged it in. Involve security, facilities and HR early, and treat the device itself as evidence.
+A physical device means someone walked in, or an insider plugged it in. Involve security, facilities, and HR early, and treat the device as evidence. See also [physical security](physical-security.md).
 
 ## Signs you have this
 - WIDS or controller alerts for a rogue or unmanaged access point, or an SSID that mimics yours (evil twin).
@@ -16,25 +16,25 @@ Physical devices create a physical-world problem: somebody walked in, or an insi
 
 ## First 60 minutes
 1. Do not touch or unplug a found device yet. Photograph it in place, with its port, cable and surroundings. Note time and who found it.
-2. Pull switch and controller data first: which port, VLAN, MAC, IP and since when. Cisco-style commands: `show mac address-table`, `show ip dhcp snooping binding`, `show cdp neighbors` (syntax varies by vendor).
-3. For a wireless rogue, locate it. Use signal strength readings from your controller or a handheld survey tool, and note BSSID, channel and security settings.
-4. Check which clients connected to it. Those users may have exposed credentials.
-5. Review the scope of access the device had: VLAN, reachable subnets, NAC state.
+2. Pull switch and controller data first: which port, VLAN, MAC, IP, and since when. On Cisco IOS: `show mac address-table`, `show ip dhcp snooping binding`, `show cdp neighbors`. Other vendors use different syntax.
+3. For a wireless rogue, locate it with signal strength from your controller or a handheld survey tool. Note BSSID, channel, and security settings.
+4. Find which clients connected to it. Their credentials may be exposed.
+5. Check what the device could reach: VLAN, subnets, NAC (network access control) state.
 6. Check cameras, badge and visitor logs for who was near that location and when.
 7. Bring in legal, HR and physical security before confronting anyone.
-8. Decide when to remove the device. If the attacker is remote, removing it alerts them. Capture traffic first.
+8. Decide when to remove it. If the attacker is remote, removal alerts them, so capture traffic first.
 9. After preserving, disable the port or shut down the AP, then collect the hardware with gloves and a bag, chain-of-custody form attached.
 10. Look at logs for traffic that came through the device: authentication, DNS, internal scanning.
 
 ## Evidence to collect
 | Source | What it shows | How to get it | Retention caveat |
 |---|---|---|---|
-| Switch CAM and ARP tables | MAC to port to IP mapping | CLI show commands, saved to file | Aging timers remove entries in minutes |
+| Switch CAM and ARP tables | MAC to port to IP mapping | Switch CLI output, saved to file | Aging timers remove entries in minutes |
 | DHCP server / snooping logs | Lease time, hostname, MAC | DHCP server logs or switch snooping table | Short lease windows |
 | NAC / 802.1X logs | Authentication attempts, device identity | NAC console | Varies |
 | Wireless controller / WIDS | BSSID, SSID, channel, detected clients, location | Controller report export | Often 30 days or less |
 | Physical device | Fingerprints, model, serial, firmware, storage | Photograph, bag, tag, document chain of custody | Do not power on or connect to a computer without a plan |
-| Network captures | What the device did | Capture at the switch port with a span, `tcpdump -w` | Only from start |
+| Network captures | What the device did | Capture the port with a SPAN (mirror) session, for example `tcpdump -i <iface> -w rogue.pcap` | Only from start |
 | Badge, camera, visitor logs | Who placed it and when | Facilities or security export | Video is often overwritten within weeks |
 
 ## Scope
@@ -47,18 +47,18 @@ Physical devices create a physical-world problem: somebody walked in, or an insi
 - Pivot example: all authentications and DNS queries from the rogue device's MAC or IP.
 
 ## Contain
-- Disable the switch port or AP after capturing traffic. Move to a quarantine VLAN if you want to watch.
+- Disable the switch port or AP after capturing traffic. Or move it to a quarantine VLAN if you want to keep watching.
 - Force reauthentication and credential reset for users who joined a rogue network.
 - Enforce 802.1X or port security and NAC on exposed ports.
-- **Warning: tips off the attacker.** Immediately ripping the device out alerts the actor and loses a chance to watch its remote connection. Capture first.
-- **Warning: destroys evidence.** Powering down a found device may erase volatile data. Unplugging cables loses the CAM state. Record before acting.
-- **Warning: legal.** Do not "attack back" or jam a rogue AP. Intentional interference is illegal in many jurisdictions. Ask counsel.
+> **Warning:** Ripping the device out at once alerts the actor and loses the chance to watch its remote connection. Powering it down may erase volatile data, and unplugging cables loses CAM state. Capture and record first.
+
+> **Warning:** Do not attack back or jam a rogue AP. Intentional interference is illegal in many jurisdictions. Ask counsel.
 
 ## Eradicate
 - Remove the physical device and replace compromised cabling or hardware if tampering is suspected.
 - Rotate Wi-Fi credentials (PSKs), RADIUS secrets and certificates that were exposed.
 - Reset passwords and revoke tokens for users who connected through the rogue network.
-- Fix the gap: disabled unused ports, 802.1X, DHCP snooping, dynamic ARP inspection, WIDS rogue containment policies that your counsel approves.
+- Fix the gap: disable unused ports, deploy 802.1X, DHCP snooping, and dynamic ARP inspection, and use WIDS rogue containment only as counsel approves.
 - Sweep for additional devices and for compromise of any host the device touched.
 
 ## Recover
@@ -69,7 +69,7 @@ Physical devices create a physical-world problem: somebody walked in, or an insi
 ## Notify
 Confirm with counsel.
 - HR and law enforcement if an insider or physical intrusion is involved. Keep the chain of custody.
-- If credentials or data were intercepted, regulatory clocks may apply. See the [ransomware playbook](ransomware.md) for verified deadlines.
+- If credentials or data were intercepted, regulatory clocks may apply. See the [data breach playbook](data-breach-exfiltration.md) for deadlines.
 - Report significant physical or wireless attacks to [ic3.gov](https://www.ic3.gov/) and local police if a crime occurred.
 
 ## Common mistakes

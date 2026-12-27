@@ -2,6 +2,8 @@
 
 > Use this playbook when a laptop, phone, tablet, security key, or removable drive that holds company data or access is lost, stolen, seized, or left somewhere you do not control. It also covers a suspected SIM swap.
 
+Method adapted from Joshua Wright's [Dynamic Incident Response](https://dynamicincidentresponse.com) (CC BY 4.0).
+
 The central question is simple: **could someone read the data or use the sessions on that device?** If the disk was encrypted and locked, the answer is often no, and the paperwork is lighter. Do not guess. Check.
 
 ## Signs you have this
@@ -22,7 +24,7 @@ The central question is simple: **could someone read the data or use the session
 4. **List what the device could access:** email, SSO apps, VPN certificates, cloud CLI credentials, SSH keys, password manager sessions, browser saved logins, local files.
 5. **Look at recent sign-in activity for the user** before you cut access: new locations, new devices, odd token use. That tells you whether someone is already using it.
 6. **Decide lock, locate, or wipe,** using the Contain section, including the evidence warning.
-7. **Revoke the sessions and tokens** that came from the device (details below).
+7. **Revoke the sessions and tokens** that came from the device (details below). If you see sign-ins you do not recognize, switch to the [account takeover playbook](account-takeover.md).
 8. **Reset credentials** the user typed on the device, and rotate any secrets stored on it.
 9. **If a SIM swap is suspected,** call the carrier from another phone and lock the line (see below).
 10. **File reports:** police report for theft, with the serial number; internal incident record with times.
@@ -80,9 +82,9 @@ Confirm with counsel. Encryption often changes the answer.
 
 - **Encryption and key safe harbors.** California's statute applies to encrypted data only where the key or credential was also acquired and could render the data readable ([Civ. Code 1798.82](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1798.82.)). HIPAA's breach rule applies to "unsecured" PHI, and HHS guidance treats properly encrypted PHI as secured as long as the key was not breached ([HHS guidance](https://www.hhs.gov/hipaa/for-professionals/breach-notification/guidance/index.html); rule at [45 CFR 164 Subpart D](https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-D)). Document the encryption status carefully.
 - **If data was not protected:** GDPR 72 hours after awareness unless unlikely to result in a risk ([Art. 33](https://gdpr-info.eu/art-33-gdpr/)); HIPAA within 60 calendar days of discovery, with HHS notice at the same time for 500 or more individuals; California 30 calendar days; Texas 60 days with AG notice within 30 days for 250 or more residents; New York 30 days.
-- **Police:** report theft promptly; you will need the report number for insurance and sometimes for the breach file.
+- **Police:** report theft promptly; you will need the report number for insurance and sometimes for the breach file. If the theft was part of a break-in, see [physical security](physical-security.md).
 - **Carrier:** for SIM swap.
-- **Customers and partners:** only if their data was exposed.
+- **Customers and partners:** only if their data was exposed (see [data breach](data-breach-exfiltration.md)).
 - **SEC, NIS2, DORA:** rarely triggered by one lost device, but a lost executive or admin device with live access could be. Ask.
 
 ## Common mistakes
@@ -102,7 +104,9 @@ Confirm with counsel. Encryption often changes the answer.
 - [Microsoft Intune: Wipe devices](https://learn.microsoft.com/en-us/intune/intune-service/remote-actions/devices-wipe)
 - [Apple: Managed Lost Mode and remote wipe](https://support.apple.com/guide/security/managed-lost-mode-and-remote-wipe-secc46f3562c/web)
 - [Okta: System Log event types](https://developer.okta.com/docs/reference/api/itp-et)
-- Related: [Data breach and exfiltration](data-breach-exfiltration.md)
+- NIST, [SP 800-61r3](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
+- Joshua Wright, [Dynamic Incident Response](https://dynamicincidentresponse.com) (CC BY 4.0)
+- Related: [Data breach and exfiltration](data-breach-exfiltration.md), [Account takeover](account-takeover.md), [Physical security](physical-security.md)
 
 ---
 *Something wrong, stale or missing? [Open a PR or issue](../CONTRIBUTING.md). This guide stays awesome only if you help keep it current.*

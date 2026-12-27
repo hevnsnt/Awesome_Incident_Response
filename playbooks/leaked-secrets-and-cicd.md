@@ -1,6 +1,6 @@
 # Leaked Secrets and CI/CD Compromise
 
-> Use this when a credential, API key, token or private key has been exposed (public repo, paste site, log, container image, chat) or when your build pipeline or a dependency may have been tampered with.
+> Use this when a credential, API key, token or private key has been exposed (public repo, paste site, log, container image, chat) or when your build pipeline or a dependency may have been tampered with. For a vendor or upstream package compromise, also use [supply chain and third party](supply-chain-third-party.md).
 
 The phases loop. The first loop is "revoke and check use". The second loop is "what did they do with it". Method adapted from Joshua Wright's [Dynamic Incident Response](https://dynamicincidentresponse.com) (CC BY 4.0).
 
@@ -78,7 +78,7 @@ git clone --mirror https://github.com/ORG/REPO.git
 - Remove the secret from code and replace it with a secret store reference (AWS Secrets Manager, Azure Key Vault, GCP Secret Manager, Vault, or the CI platform's encrypted secrets).
 - If you choose to rewrite history, use a purpose-built tool such as [git filter-repo](https://github.com/newren/git-filter-repo), coordinate with every contributor, and ask the hosting provider to purge cached views. Follow [GitHub's guidance on removing sensitive data](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
 - Remove attacker footholds from the pipeline: workflow files, deploy keys, webhooks, runner registrations, unauthorized OAuth apps, branch protection changes.
-- Rotate every secret the pipeline could read, since a compromised workflow can print them all.
+- Rotate every secret the pipeline could read, since a compromised workflow can print them all. If the key reached a cloud account, use [AWS](aws.md), [Azure](azure.md) or [GCP](gcp.md); for clusters, [Kubernetes and containers](kubernetes-containers.md).
 - Pin third-party actions and dependencies to full commit SHAs or digests.
 - Rebuild and re-sign any artifacts produced during the compromise window, and decide whether customers need a notice.
 
@@ -93,7 +93,7 @@ git clone --mirror https://github.com/ORG/REPO.git
 
 - Internal: the secret owner, repo owner, security, platform team, legal.
 - The issuer or vendor when they can revoke or provide logs.
-- Customers if shipped software was affected, and if their data was reachable through the credential. Confirm deadlines with counsel. For public companies, counsel will also weigh disclosure rules for material incidents (the SEC's cybersecurity rule sets a four business day Form 8-K deadline after a materiality determination).
+- Customers if shipped software was affected, and if their data was reachable through the credential (see [data breach](data-breach-exfiltration.md)). Confirm deadlines with counsel. For public companies, counsel will also weigh disclosure rules for material incidents (the SEC's cybersecurity rule sets a four business day Form 8-K deadline after a materiality determination).
 - Law enforcement through counsel when theft is confirmed.
 
 ## Common mistakes

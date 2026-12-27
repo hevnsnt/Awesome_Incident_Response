@@ -1,10 +1,10 @@
 # Recovery
 
-The attacker is out, the holes are closed, and the business wants its systems back *yesterday*. Recovery is where incident response meets the loudest stakeholder pressure of the whole incident. Your job is to bring systems back **safely, in the right order, with proof they are clean, and with eyes on them afterward.**
+The attacker is out, the holes are closed, and the business wants its systems back *yesterday*. This is where stakeholder pressure peaks. Your job: bring systems back **safely, in the right order, with proof they are clean, and with monitoring on them afterward.**
 
-Recovery is not "restore from backup and go home." It is the controlled return of systems to production, with validation at every step, because the most embarrassing way to end an incident is to restore the problem along with the server.
+Recovery is not "restore from backup and go home." It is a controlled return to production with validation at every step. The most embarrassing way to end an incident is to restore the problem along with the server.
 
-> **The phases loop.** Recovery is the last activity in the DAIR response loop, not the end of the road. Restored systems are the best place to catch what eradication missed. If monitoring fires on a recovered host, you drop back into scoping, containment and eradication. Tell leadership that before it happens, not after.
+> **The phases loop.** Recovery is the last activity in the DAIR response loop, not the end of the road. Restored systems are the best place to catch what eradication missed. If monitoring fires on a recovered host, go back to scoping, containment and eradication. Tell leadership that before it happens.
 
 ---
 
@@ -20,13 +20,13 @@ Do not start recovery for a system until each of these is true for that system:
 - [ ] **There is a rollback plan.**
 - [ ] **Someone with authority has approved the timing.**
 
-If you cannot tick all of them, the system waits. Say so politely and repeatedly.
+If you cannot tick every box, the system waits. Say so politely and repeatedly.
 
 ---
 
 ## Step 1: Decide the order
 
-Restoring in the wrong order is a classic way to turn a 2-day recovery into a 2-week one.
+Wrong order turns a 2-day recovery into a 2-week one.
 
 1. **Map dependencies.** What needs what? Applications need databases, databases need storage, everything needs DNS, authentication and the network.
 2. **Foundation first.** Typically: network infrastructure, DNS/DHCP, identity (Active Directory, IdP, PKI), logging and security tooling, then business applications. If your security tooling is down, you are restoring blind.
@@ -43,7 +43,7 @@ Restoring in the wrong order is a classic way to turn a 2-day recovery into a 2-
 
 **If you have any doubt about eradication, go phased.** A canary group of 5 to 10 systems with enhanced monitoring is cheap insurance.
 
-> ⚠️ **Resist the "turn everything on at once" demand.** It is the fastest way to find out your eradication was incomplete, simultaneously, in production, on a Monday. Present the leadership options with their risks, recommend off-hours restoration where feasible (easier to monitor, less user impact, easier rollback), and document the decision if they choose differently. The decision belongs to leadership. The record of your advice belongs to you.
+> **Warning:** **Resist the "turn everything on at once" demand.** It finds out your eradication was incomplete everywhere, in production, on a Monday. Give leadership the options with their risks. Recommend off-hours restoration where feasible (easier to monitor, less user impact, easier rollback). If they choose differently, document it. The decision is theirs. The record of your advice is yours.
 
 ---
 
@@ -52,8 +52,8 @@ Restoring in the wrong order is a classic way to turn a 2-day recovery into a 2-
 ### Backups
 
 - **Check the date.** The backup must predate initial access. Your timeline from [Identification](../2%20-%20Identification/identification.md) and the investigation tells you the earliest known attacker activity. Add a safety margin, and remember the attacker may have been in longer than you found.
-- **Test the restore in isolation** before reconnecting. Scan the restored data and system with current signatures and EDR.
-- **Verify the backups themselves are intact.** Ransomware actors target backup servers, catalogs and snapshots for a reason. Confirm which backup copies were reachable with the compromised credentials.
+- **Test the restore in isolation** before reconnecting. Scan the system and data with current signatures and EDR.
+- **Verify the backups are intact.** Ransomware actors target backup servers, catalogs and snapshots. Confirm which copies the compromised credentials could reach.
 - **Prefer immutable and offline copies** where they exist. This is the payoff for the work in Preparation.
 
 ### Rebuilds
@@ -83,7 +83,7 @@ The hard part is usually not the OS. It is the data created or changed since the
 
 ## Step 3: Validate each system
 
-"It boots" is not validation. Run these checks, and write down the results. They are your defense when something unrelated breaks in 3 weeks and someone blames the incident.
+"It boots" is not validation. Run these checks and write down the results. They are your defense when something unrelated breaks in 3 weeks and someone blames the incident.
 
 **Security validation**
 
@@ -121,11 +121,11 @@ This sign-off is your protection later. It marks the line between "problems the 
 
 ## Step 4: Turn on enhanced monitoring (before go-live)
 
-Newly restored systems are your best tripwires. Attackers who were evicted often try the same door again.
+Restored systems are your best tripwires. Evicted attackers often try the same door again.
 
 **Logging**
 
-- Windows: confirm process creation auditing with command line (event 4688), PowerShell script block logging (event 4104), and Sysmon if you use it.
+- Windows: confirm process creation auditing with command line (event 4688, off by default), PowerShell script block logging (event 4104), and Sysmon if you use it.
 - Linux: auditd rules for key files, privilege escalation and process execution, and syslog forwarding.
 - Cloud: audit logs for all regions and accounts, including data events on sensitive storage.
 - Forward everything off-host.
@@ -159,9 +159,9 @@ On the day:
 
 ### Communicating during recovery
 
-The business is hurting, and the temptation is to promise dates. Do not.
+The business is hurting and you will be tempted to promise dates. Don't.
 
-- **Set a cadence** (for example every 2 hours during active restoration, then daily) and keep it **even when there is nothing new.** "No change since the last update; next update at 4 PM" is a perfectly good message.
+- **Set a cadence** (for example every 2 hours during active restoration, then daily) and keep it **even when there is nothing new.** "No change since the last update; next update at 4 PM" is a good message.
 - **Avoid hard restoration ETAs** you cannot control. Give ranges and the conditions they depend on.
 - **Pre-write templates** for delays, partial restoration, and "users must take action" (for example "reset your password and re-enroll MFA"). The [Cheat Sheets chapter](../7%20-%20Cheat%20Sheets/index.md#communication-templates) has a starting point.
 - **Use more than one channel.** If email and chat are among the systems still down, use text, a status page hosted elsewhere, a hotline, or a phone tree.
@@ -178,7 +178,7 @@ Containment controls are temporary scaffolding. Leave them up and they become to
 3. **Record each removal** with timestamp, who did it, and the outcome.
 4. **Decide what stays.** Some measures deserve to become permanent: egress filtering, tighter conditional access, a segmentation change, an application allowlist. Move those into normal change management and give them owners.
 
-> ⚠️ **Do not remove blocks on attacker infrastructure.** Block lists for C2 domains and IPs stay in place for as long as is reasonable. They cost nothing and tell you when something is still calling home.
+> **Warning:** **Do not remove blocks on attacker infrastructure.** Keep C2 domain and IP blocks in place as long as is reasonable. They cost little and show you when something still calls home.
 
 ---
 
@@ -192,7 +192,7 @@ During the monitoring window:
 - **Check for re-infection vectors:** the phishing campaign that started it, the vulnerable service you patched. Keep an eye on whether people are still clicking it.
 - **Re-validate periodically.** Persistence that was dormant can wake up weeks later.
 
-**When to loop back:** any confirmed attacker activity on a recovered system, any new IOC, or any sign eradication was incomplete. Go back to scope, contain, eradicate. Do not quietly "just fix it." Treat it as part of the same incident, document it, and tell stakeholders. The sooner you say it, the less it looks like failure and the more it looks like process.
+**When to loop back:** any confirmed attacker activity on a recovered system, any new IOC, or any sign eradication was incomplete. Go back to scope, contain, eradicate. Do not quietly fix it. Treat it as part of the same incident, document it, and tell stakeholders. Said early, it reads as process, not failure.
 
 ### When is recovery done?
 
@@ -215,13 +215,13 @@ Everything above, plus:
 
 - **Do not rush to restore the encrypted systems from the same network that was breached.** Rebuild the environment foundation first: identity, network, security tooling.
 - **Check the backups for the same compromise.** Actors often sit for weeks before detonating.
-- **Law enforcement and counsel.** Report to law enforcement (in the US, CISA, the FBI, or [IC3](https://www.ic3.gov/)). Decisions about negotiation or payment involve legal, sanctions, insurance and board issues, and need qualified counsel. This guide will not make that call for you, and neither should a technical lead alone. Payment does not guarantee working decryption or that your data will not be leaked.
+- **Law enforcement and counsel.** Report to law enforcement (in the US, CISA, the FBI or [IC3](https://www.ic3.gov/)). Negotiation and payment involve legal, sanctions, insurance and board issues. Qualified counsel decides, not this guide and not a technical lead alone. Payment does not guarantee working decryption or that your data stays private.
 - **Expect data theft.** Many ransomware incidents involve exfiltration as well as encryption. Recovery of availability does not close the notification question. See [Cheat Sheets](../7%20-%20Cheat%20Sheets/index.md#communication-templates).
 - Review the [CISA #StopRansomware Guide](https://www.cisa.gov/stopransomware/ransomware-guide) for the response and recovery checklist.
 
 ### BEC and SaaS account compromise
 
-Recovery here is mostly confirming the cleanup stuck: rules and forwarding gone, MFA methods reviewed, sessions revoked, delegates and OAuth apps reviewed, finance processes tightened (call-back verification for payment changes), and the affected users briefed. Then watch the mailboxes.
+Recovery here means confirming the cleanup stuck: rules and forwarding gone, MFA methods reviewed, sessions revoked, delegates and OAuth apps reviewed, finance processes tightened (call-back verification for payment changes), and the affected users briefed. Then watch the mailboxes.
 
 ### Cloud environment rebuilds
 
@@ -251,7 +251,7 @@ This feeds the metrics in [Lessons Learned](../6%20-%20Lessons%20Learned/lessons
 ## Common recovery mistakes
 
 - **Restoring before eradication is finished.** The attacker is still there. Now so is the server.
-- **Restoring from a backup that contains the compromise.**
+- **Restoring from a backup that contains the compromise.** Check its date against the timeline.
 - **Skipping validation to hit a deadline.**
 - **No owner acceptance**, then a 3-week debate about whose fault the next outage is.
 - **No monitoring on the restored systems.** You cannot catch what you are not looking at.
@@ -259,7 +259,7 @@ This feeds the metrics in [Lessons Learned](../6%20-%20Lessons%20Learned/lessons
 - **Removing containment controls all at once**, or leaving them forever.
 - **Forgetting the data gap** between the last good backup and now.
 - **Treating "back online" as "done."** The monitoring period is part of recovery.
-- **Not handing off.** The recovery notes are the raw material for the lessons learned. If nobody wrote them down, you will rebuild them from memory.
+- **Not handing off.** The recovery notes are the raw material for lessons learned. Without them you rebuild the story from memory.
 
 ---
 
@@ -284,7 +284,7 @@ This feeds the metrics in [Lessons Learned](../6%20-%20Lessons%20Learned/lessons
 
 ## References
 
-- Joshua Wright, [*Dynamic Incident Response*](https://dynamicincidentresponse.com) (CC BY 4.0): Recover activity. The phased versus coordinated model, owner acceptance, containment removal and monitoring approach here are adapted from his framework and rewritten in my own words.
+- Joshua Wright, [*Dynamic Incident Response*](https://dynamicincidentresponse.com) (CC BY 4.0): Recover activity. The phased versus coordinated model, owner acceptance, containment removal and monitoring approach here are adapted from his framework and rewritten.
 - [NIST SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
 - [CISA #StopRansomware Guide](https://www.cisa.gov/stopransomware/ransomware-guide)
 - [CISA Federal Government Cybersecurity Incident and Vulnerability Response Playbooks](https://www.cisa.gov/resources-tools/resources/federal-government-cybersecurity-incident-and-vulnerability-response-playbooks)

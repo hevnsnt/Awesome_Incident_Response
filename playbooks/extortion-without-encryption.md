@@ -2,27 +2,27 @@
 
 > Use this playbook when someone demands money, or threatens to leak data or attack you, and nothing has been encrypted. Data theft extortion, DDoS threats, and "we will email your customers" threats all land here.
 
-Your files still open. That makes it feel less urgent than ransomware. It is not. The attacker already has what they need, and the clock on legal notification may already be running.
+Your files still open, so this feels less urgent than ransomware. It is not. The attacker already has what they need, and a legal notification clock may already be running. If encryption starts later, switch to [ransomware](ransomware.md).
 
 ## Signs you have this
 
 - An email, portal message, phone call, or postal letter demanding payment, with a deadline.
 - A claimed leak-site listing or a post naming your company.
-- Sample files, screenshots, or credentials attached "as proof."
+- Sample files, screenshots, or credentials attached as "proof."
 - Threats aimed at executives, employees, or customers (including customers receiving threatening mail).
 - A DDoS "demo" followed by a demand.
 - Contact through a channel that is not your normal one, such as a personal phone, social media DM, or the support form.
 
 ## First 60 minutes
 
-1. **Do not reply and do not pay.** No engagement of any kind until legal, the incident commander, and (if you have one) your cyber insurer's breach coach are in the room.
-2. **Preserve the demand.** Save the original message with full headers, screenshots, attachments, and any URLs. Hash files. Do not click links; open them only from an isolated analysis system. Link-bearing leak portals can fingerprint visitors.
+1. **Do not reply and do not pay.** No contact of any kind until legal, the incident commander, and your cyber insurer's breach coach (if you have one) are involved.
+2. **Preserve the demand.** Save the original message with full headers, screenshots, attachments, and URLs. Hash files. Do not click links; open them only from an isolated analysis system, because leak portals can fingerprint visitors.
 3. **Open a privileged investigation** through counsel.
-4. **Test the claim.** Compare the proof samples against your data. Which system do they come from? Which date range? Is the data real, old, public, or recycled from a previous breach? Sample timestamps and field formats usually point to a source system.
-5. **Find the access path** the same way you would for [data exfiltration](data-breach-exfiltration.md): identity, host, API, vendor. Assume the attacker may still have access.
-6. **Check for a third party.** Did the data come from a vendor, a SaaS tenant, or a contractor laptop?
-7. **Set up a single communications channel** for the incident (out-of-band if your email might be compromised).
-8. **Brief executives** with a one-page status. Tell them what is known, unknown, and the legal clocks you are tracking.
+4. **Test the claim.** Compare the samples against your data. Which system and date range do they come from? Is the data real, old, public, or recycled from a previous breach? Timestamps and field formats usually point to the source system.
+5. **Find the access path** as you would for [data exfiltration](data-breach-exfiltration.md): identity, host, API, vendor. Assume the attacker still has access.
+6. **Check for a third party:** a vendor, SaaS tenant, or contractor laptop. See [supply chain and third party](supply-chain-third-party.md).
+7. **Set up one communications channel**, out of band if your email might be compromised.
+8. **Brief executives** with a one-page status: known, unknown, and the legal clocks you track.
 9. **Notify your insurer** per policy terms. Late notice can affect coverage.
 10. **Contact law enforcement** (FBI field office or [IC3](https://www.ic3.gov/)) once counsel agrees. CISA accepts voluntary reports at [cisa.gov/report](https://www.cisa.gov/report).
 
@@ -49,10 +49,11 @@ Pivots: search your data for the sample's unique values (a rare customer ID, a s
 
 ## Contain
 
-- **Do not tip off the attacker by locking everything down visibly before you know the path.** If the attacker still has access, a sudden full reset can trigger the leak early. Plan containment, then do it in one move. Take counsel's view on timing.
+> **Warning:** Do not lock everything down visibly before you know the access path. If the attacker still has access, a sudden full reset can trigger the leak early. Plan containment, then do it in one move, with counsel's view on timing.
+
 - Rotate credentials and keys the attacker could have reached, revoke sessions and tokens, and block known infrastructure.
 - Prepare for the DDoS follow-up: contact your CDN or DDoS provider, confirm runbooks.
-- Warn staff and executives about harassment and impersonation attempts. Tell them not to respond to anyone claiming to be the attacker, a "negotiator," or a "data recovery" service.
+- Warn staff and executives about harassment and impersonation attempts. Tell them not to answer anyone claiming to be the attacker, a "negotiator," or a "data recovery" service.
 - Capture, then remove, any leaked data on sites you control or can reach through takedown (counsel decides).
 
 ## Eradicate
@@ -72,7 +73,7 @@ Pivots: search your data for the sample's unique values (a rare customer ID, a s
 
 Confirm everything with counsel. Paying or not paying is a business and legal decision that includes sanctions exposure.
 
-- **OFAC:** payments to sanctioned persons or regions can create liability even when you did not know. OFAC's [updated advisory](https://ofac.treasury.gov/media/912981/download) describes sanctions risk and what it treats as mitigating factors, such as a risk-based compliance program, and prompt reporting to law enforcement. Screen before any payment.
+- **OFAC:** payments to sanctioned persons or regions can create liability even when you did not know. OFAC's [updated advisory](https://ofac.treasury.gov/media/912981/download) describes the sanctions risk and mitigating factors such as a risk-based compliance program and prompt reporting to law enforcement. Screen before any payment.
 - **FinCEN:** [advisory FIN-2021-A004](https://www.fincen.gov/resources/statutes-regulations/guidance/ransomware-advisory-2021) covers reporting for financial institutions that process ransom payments.
 - **NYDFS covered entities:** notice of a cybersecurity incident within 72 hours of determination; **notice of any extortion payment within 24 hours** of paying, and a written explanation within 30 days ([23 NYCRR 500.17](https://www.law.cornell.edu/regulations/new-york/23-NYCRR-500.17)).
 - **Data breach laws:** if the claim is true, the same clocks as in the [data breach playbook](data-breach-exfiltration.md) apply: GDPR 72 hours after awareness, HIPAA 60 calendar days, California 30 calendar days, and the rest. Threat of leak is not the same as breach, but a confirmed copy is.
@@ -82,12 +83,12 @@ Confirm everything with counsel. Paying or not paying is a business and legal de
 
 ## Common mistakes
 
-- Paying to "make it go away" without verifying the claim, the path, or sanctions status. There is no way to verify deletion.
+- Paying to "make it go away" without verifying the claim, the path, or sanctions status. You cannot verify deletion.
 - Letting an executive or sales contact reply from a personal account.
 - Opening leak-portal links from a production laptop.
 - Assuming "no encryption" means "no outage coming." Many attackers pair extortion with a later DDoS or an encryption stage.
 - Failing to notify regulators because "nothing was lost." Copied data is lost data.
-- Using the attacker's timeline as your timeline. Their deadline is not a legal deadline.
+- Adopting the attacker's timeline. Their deadline is not a legal deadline.
 
 ## References
 

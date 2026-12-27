@@ -1,16 +1,16 @@
 # Cheat Sheets
 
-Copy-paste triage for the first hour. These are **first-look** commands: fast, mostly read-only, meant to tell you whether a host or account is in trouble and to capture what disappears first. They are not a substitute for a real forensic collection.
+Copy-paste triage for the first hour. These are **first-look** commands: fast, mostly read-only, and ordered to capture what disappears first. They do not replace a real forensic collection.
 
 ## Read this before you paste anything
 
-- **Every command you run on a live system changes it.** Run as little as you need, in a fixed order, and log what you ran with timestamps.
-- **Write output to external or network storage you control**, never onto the suspect disk if you can avoid it. Examples below use `E:\IR\` (Windows) and `/mnt/ir/` (Linux and macOS). Change them.
-- **Use a dedicated, scoped incident-response account.** Do not log in to a suspect host with a domain admin or a personal admin account. Credentials typed into a compromised host can be harvested.
-- **Prefer your EDR's remote shell or live response** over interactive logins where possible.
+- **Every command you run on a live system changes it.** Run the minimum, in a fixed order, and log each command with a timestamp.
+- **Write output to external or network storage you control**, not the suspect disk. Examples use `E:\IR\` (Windows), `/mnt/ir/` (Linux) and `/Volumes/IR/` (macOS). Change them.
+- **Use a dedicated, scoped incident-response account.** Never log in to a suspect host as a domain admin or your personal admin. A compromised host can harvest what you type.
+- **Prefer your EDR's live response shell** over interactive logins.
 - **Know what tips off the attacker.** Reading is quiet. Killing processes, disabling accounts and changing firewall rules are not.
 - **Hash what you collect** and keep a chain-of-custody log. See [Evidence collection order](#evidence-collection-order).
-- **Commands change between versions.** Test them on a clean lab box before the day you need them. The [Preparation chapter](../1%20-%20Preparation/preparation.md) says the same thing about everything.
+- **Commands vary by OS version and tool version.** Test them on a clean lab box before the day you need them. The [Preparation chapter](../1%20-%20Preparation/preparation.md) covers this.
 
 Table of contents:
 
@@ -26,7 +26,7 @@ Table of contents:
 
 ## Evidence collection order
 
-The principle comes from [RFC 3227](https://datatracker.ietf.org/doc/html/rfc3227): **collect the most volatile evidence first.** The order below is the practical version for one suspect host, plus the off-host sources that expire on their own schedule.
+**Collect the most volatile evidence first** ([RFC 3227](https://datatracker.ietf.org/doc/html/rfc3227)). This is the practical order for one suspect host, plus the off-host sources that expire on their own schedule.
 
 | # | Collect | Why now | Notes |
 |---|---|---|---|
@@ -49,11 +49,11 @@ The principle comes from [RFC 3227](https://datatracker.ietf.org/doc/html/rfc322
 - **[WinPmem](https://github.com/Velocidex/WinPmem):** memory acquisition from the Velocidex project.
 - **Sysinternals Autoruns** (`autorunsc`): [autostart locations on Windows](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns).
 
-Put the tools you plan to use on read-only media or a trusted share **before** the incident, and test them. A tool you have never run is a tool that will fail at 3 AM.
+Put your tools on read-only media or a trusted share **before** the incident, and test them. A tool you have never run will fail at 3 AM.
 
 ### Retention: what ages out first
 
-Retention depends on your licenses and configuration. Check yours. These are documented defaults to remind you how little time you may have:
+Retention depends on your licenses and configuration. Check yours. These documented defaults show how little time you may have:
 
 | Source | Documented retention | Source link |
 |---|---|---|
@@ -62,13 +62,13 @@ Retention depends on your licenses and configuration. Check yours. These are doc
 | Microsoft Purview Audit (Standard) | 180 days default for most activities (90 days for logs generated before Oct 17, 2023) | [Microsoft docs](https://learn.microsoft.com/en-us/purview/audit-log-retention-policies) |
 | GCP Cloud Logging | Varies by bucket. Check the `_Default` and `_Required` bucket settings in your project | [Google docs](https://cloud.google.com/logging/docs/store-log-entries) |
 
-Anything longer than this requires that you configured it **before** the incident: a CloudTrail trail to S3, a log sink, a SIEM, or an audit license. That is a Preparation item.
+Anything longer needs configuration done **before** the incident: a CloudTrail trail to S3, a log sink, a SIEM or an audit license. That is a Preparation item.
 
 ---
 
 ## Windows live-response triage
 
-Run from an **elevated PowerShell** session opened under an incident-response account. Save output to a trusted drive (`E:\IR\`). Order matters: volatile first.
+**Use when:** a Windows host or server may be compromised. Run from an **elevated PowerShell** session under an incident-response account, saving to a trusted drive (`E:\IR\`). Volatile state first, then persistence, then logs.
 
 ```powershell
 # 0. Setup and timestamp
@@ -103,7 +103,7 @@ net session 2>&1 | Out-File "$out\13_netsession.txt"
 Get-SmbSession | Export-Csv "$out\13_smbsessions.csv" -NoTypeInformation
 ```
 
-`quser` and `logoff <ID>` are how you end an RDP session. See [Microsoft's quser](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/quser) and [logoff](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/logoff) docs. **Logging someone off is a containment action, not a triage action.** Do it deliberately.
+`quser` lists sessions. `logoff <ID>` ends one ([quser](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/quser), [logoff](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/logoff)). **Logging someone off is containment, not triage.** Do it deliberately.
 
 ### Persistence
 
@@ -136,6 +136,7 @@ Export the raw logs first (so you keep the real thing), then query.
 
 ```powershell
 # 10. Raw export of the logs you care about
+# (the TaskScheduler/Operational log is disabled by default, so its export may be empty)
 foreach ($l in 'Security','System','Application','Microsoft-Windows-PowerShell/Operational',
                'Microsoft-Windows-TaskScheduler/Operational',
                'Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational') {
@@ -143,47 +144,49 @@ foreach ($l in 'Security','System','Application','Microsoft-Windows-PowerShell/O
   wevtutil epl $l "$out\30_$f"
 }
 
-# 11. Quick query: logons in the last 24 hours (4624 success, 4625 failure)
+# 11. Quick query: logons in the last 24 hours (4624 success, 4625 failure; needs an elevated session)
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624,4625; StartTime=(Get-Date).AddHours(-24)} -MaxEvents 5000 |
   Select-Object TimeCreated,Id,Message | Export-Csv "$out\31_logons.csv" -NoTypeInformation
 ```
 
-`wevtutil epl` (export-log) is documented in [Microsoft's wevtutil reference](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wevtutil). `Get-WinEvent -FilterHashtable` is documented [here](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent).
+References: [wevtutil](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wevtutil) (`epl` exports a log), [Get-WinEvent](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent).
 
 ### Event IDs worth searching first
 
-| Log | ID | Meaning |
-|---|---|---|
-| Security | 4624 / 4625 | Logon success / failure (check logon type and source IP) |
-| Security | 4648 | Logon with explicit credentials |
-| Security | 4672 | Special privileges assigned to new logon |
-| Security | [4688](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4688) | Process created (command line only if enabled by policy) |
-| Security | [4697](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4697) | Service installed |
-| Security | [4698](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4698) | Scheduled task created |
-| Security | [4720](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4720) | User account created |
-| Security | 4732 | Member added to a security-enabled local group |
-| Security | [1102](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-1102) | Audit log cleared (see [T1070.001](https://attack.mitre.org/techniques/T1070/001/)) |
-| System | 7045 | New service installed |
-| System | 104 | A log was cleared |
-| PowerShell/Operational | 4104 | Script block logging (only if enabled) |
+IDs checked against Microsoft documentation and vendor-neutral references. Where a source differs, the log name matters: 7045 and 104 are in **System**, their Security-log cousins are 4697 and 1102.
 
-Many of these only exist if auditing is configured. A missing 4688 might mean the attacker did nothing, or that auditing was off. Know which.
+| Log | ID | Meaning | Caveat |
+|---|---|---|---|
+| Security | [4624](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624) / [4625](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4625) | Logon success / failure | Check logon type and source IP |
+| Security | [4648](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4648) | Logon with explicit credentials | Seen in lateral movement and `runas` |
+| Security | [4672](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4672) | Special privileges assigned to new logon | Admin-level logons |
+| Security | [4688](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4688) | Process created | Needs process creation auditing. Command line needs a second policy |
+| Security | [4697](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4697) | Service installed | Needs audit policy. System 7045 is the usual source |
+| Security | [4698](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4698) | Scheduled task created | Needs audit policy |
+| Security | [4720](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4720) | User account created | |
+| Security | [4732](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4732) | Member added to a security-enabled local group | Look for Administrators |
+| Security | [1102](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-1102) | Security audit log cleared | [T1070.001](https://attack.mitre.org/techniques/T1070/001/) |
+| System | 7045 | New service installed | No audit policy needed. Check the image path |
+| System | 104 | A log file other than Security was cleared | Shows which log and who |
+| PowerShell/Operational | 4104 | Script block text | Full logging needs the policy. Suspicious blocks are logged even without it |
+
+A missing event can mean the attacker did nothing, or that auditing was off. Check the audit policy before you conclude anything.
 
 ### Containment on Windows (read the warnings)
 
 ```powershell
-# EDR isolation is preferred. Manual alternative:
-# WARNING: this will cut YOUR remote session too. Only use with console access or a scheduled rollback.
+# EDR isolation is preferred. Manual alternative.
+# This cuts YOUR remote session too. Use only with console access or a scheduled rollback.
 netsh advfirewall set allprofiles firewallpolicy blockinbound,blockoutbound
 ```
 
-> ⚠️ Do not run the firewall command over RDP or a remote shell unless you have a second path in. It drops live connections (evidence) and can lock you out. See [Containment](../3%20-%20Containment/containment.md).
+> **Warning:** Do not run the firewall command over RDP or a remote shell without a second path in. It drops live connections (evidence) and can lock you out. See [Containment](../3%20-%20Containment/containment.md).
 
 ---
 
 ## Linux live-response triage
 
-Run as root (or via `sudo`) from a trusted shell. Binaries on a compromised host may be trojaned. If you suspect a rootkit, use statically linked tools from read-only media, or collect with an external tool and analyze elsewhere. Examples save to `/mnt/ir/`.
+**Use when:** a Linux server or workstation may be compromised. Run as root from a trusted shell, saving to `/mnt/ir/`. Binaries on a compromised host may be trojaned, so for a suspected rootkit use statically linked tools from read-only media, or collect externally and analyze elsewhere.
 
 ```bash
 # 0. Setup and timestamp
@@ -206,8 +209,8 @@ sudo ./avml "$out/memory.lime"
 # 1. Sessions and users
 w                      > "$out/10_w.txt"
 who -a                 > "$out/10_who.txt"
-last -a | head -200    > "$out/10_last.txt"
-lastb -a | head -200   > "$out/10_lastb.txt"     # failed logins, reads /var/log/btmp
+last -aiF -n 200       > "$out/10_last.txt"      # reads /var/log/wtmp: -a host last, -i IP, -F full dates
+lastb -aiF -n 200      > "$out/10_lastb.txt"     # failed logins, reads /var/log/btmp (root only)
 
 # 2. Network: all TCP/UDP sockets with process info, numeric
 ss -tupan              > "$out/11_ss_all.txt"
@@ -225,7 +228,7 @@ ls -l /proc/*/exe 2>/dev/null | grep -i '(deleted)' > "$out/12_deleted_exe.txt"
 lsmod > "$out/13_lsmod.txt"; mount > "$out/13_mount.txt"
 ```
 
-`ss` flags (`-t` TCP, `-u` UDP, `-p` show processes, `-a` all, `-n` numeric, `-l` listening) are in the [ss man page](https://man7.org/linux/man-pages/man8/ss.8.html). To recover a deleted running binary, copy it from `/proc/<pid>/exe` (`cp /proc/<pid>/exe "$out/pid_<pid>.bin"`) **before** you kill the process.
+`ss` flags: `-t` TCP, `-u` UDP, `-p` process, `-a` all, `-n` numeric, `-l` listening ([man page](https://man7.org/linux/man-pages/man8/ss.8.html)). `last` and `lastb` options are from util-linux (`man last`). Attackers can edit `wtmp` and `btmp`, so a clean listing proves little. To recover a deleted running binary, copy it from `/proc/<pid>/exe` (`cp /proc/<pid>/exe "$out/pid_<pid>.bin"`) **before** you kill the process.
 
 ### Persistence and accounts
 
@@ -256,10 +259,12 @@ ls -la /etc/profile.d /etc/rc.local 2>/dev/null > "$out/24_profile_hooks.txt"
 ### Files and logs
 
 ```bash
-# 11. Recently modified files outside noisy directories (adjust the date)
-find / -xdev -type f -newermt "2026-01-01" -not -path "/proc/*" -not -path "/sys/*" -ls > "$out/30_recent_files.txt" 2>/dev/null
+# 11. Recently modified files outside noisy directories (set the date to before first suspected activity)
+find / -xdev -type f -newermt "<YYYY-MM-DD>" -not -path "/proc/*" -not -path "/sys/*" -ls > "$out/30_recent_files.txt" 2>/dev/null
 
-# 12. Package integrity (RPM systems / Debian-family with debsums installed)
+# 12. Package integrity: changed files from installed packages (slow, heavy disk I/O).
+#     rpm -Va on RPM systems; debsums -c on Debian-family if debsums is installed.
+#     Both trust the local package database, which an attacker with root can alter.
 rpm -Va > "$out/31_rpm_verify.txt" 2>/dev/null
 debsums -c > "$out/31_debsums.txt" 2>/dev/null
 
@@ -268,15 +273,15 @@ cp -a /var/log "$out/var_log"
 journalctl --since "2 days ago" --no-pager > "$out/32_journal.txt"
 ```
 
-`journalctl --since` and `--until` are documented in the [journalctl man page](https://man7.org/linux/man-pages/man1/journalctl.1.html). Also look at `/var/log/auth.log` or `/var/log/secure` for `sshd` and `sudo` activity, and shell history files (which attackers often clear, so a missing history file is itself a clue).
+`journalctl --since` and `--until` are in the [man page](https://man7.org/linux/man-pages/man1/journalctl.1.html). Also read `/var/log/auth.log` (Debian family) or `/var/log/secure` (RPM family) for `sshd` and `sudo` activity, and shell history files. A missing history file is itself a clue.
 
-For a more complete, scripted collection on Linux and other Unix-like systems, look at [UAC](https://github.com/tclahr/uac).
+For scripted, fuller collection, use [UAC](https://github.com/tclahr/uac).
 
 ---
 
 ## macOS live-response triage
 
-Run as an admin from Terminal, saving to external storage (`/Volumes/IR/` or `/mnt/ir/`). macOS has strong platform protections (SIP, TCC, signed system volume), so some tools need Full Disk Access.
+**Use when:** a Mac may be compromised. Run as an admin from Terminal, saving to external storage (`/Volumes/IR/`). Platform protections (SIP, TCC, signed system volume) mean some tools need Full Disk Access.
 
 ```bash
 # 0. Setup and timestamp
@@ -336,17 +341,17 @@ log show --last 1d --predicate 'process == "sshd"'   > "$out/30_sshd.txt"
 log show --last 1d --predicate 'process == "sudo"'   > "$out/30_sudo.txt"
 ```
 
-`log collect` and `log show` options, including `--last` and `--predicate`, are described in the [`log(1)` man page](https://keith.github.io/xcode-man-pages/log.1.html). UAC (linked above) also supports macOS.
+`--last` and `--predicate` are in the [`log(1)` man page](https://keith.github.io/xcode-man-pages/log.1.html). UAC (linked above) also supports macOS.
 
-> ⚠️ macOS memory acquisition is much harder than on Linux or Windows because of platform protections. Do not count on getting a full memory image. Rely on your EDR for process and network telemetry, and capture the volatile commands above **before** isolating the machine.
+> **Warning:** macOS memory acquisition is much harder than on Linux or Windows. Do not count on a full memory image. Use your EDR for process and network telemetry, and run the volatile commands above **before** isolating the machine.
 
 ---
 
 ## Cloud and SaaS first-look commands
 
-**Goal:** within 15 minutes, answer: *who am I, what did the suspect identity do, what does it have access to, and what changed?* Then export logs before they age out. Do **not** make changes with these. Containment commands are at the end of each section, flagged.
+**Goal:** in 15 minutes, answer: *who am I, what did the suspect identity do, what can it access, and what changed?* Then export logs before they age out. The first block in each section is read-only. Containment commands come last, flagged.
 
-All examples assume you are using a **dedicated IR role or account** with read access, and that you have the case ID handy. Replace placeholders (`<...>`).
+Use a **dedicated IR role** with read access and have the case ID handy. Replace placeholders (`<...>`) and set your own time ranges.
 
 ### AWS
 
@@ -356,7 +361,7 @@ aws sts get-caller-identity
 
 # What did a user, key, or event do? (CloudTrail Event history: management events, last 90 days, per Region)
 aws cloudtrail lookup-events --lookup-attributes AttributeKey=Username,AttributeValue=<user> \
-  --start-time 2026-01-01T00:00:00Z --max-items 200
+  --start-time <YYYY-MM-DDTHH:MM:SSZ> --max-items 200
 aws cloudtrail lookup-events --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=<AKIA...> --max-items 200
 aws cloudtrail lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=ConsoleLogin --max-items 100
 
@@ -391,7 +396,7 @@ aws ec2 modify-instance-attribute --instance-id <i-id> --groups <sg-isolation-id
 aws ec2 modify-instance-attribute --instance-id <i-id> --disable-api-termination
 ```
 
-> ⚠️ Deactivating a key does not stop **temporary credentials** already issued from it, and changing a security group does not drop existing tracked connections. See [AWS: disabling permissions for temporary credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_disable-perms.html) and [connection tracking](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html).
+> **Warning:** Deactivating a key does not stop **temporary credentials** already issued from it, and changing a security group does not drop existing tracked connections. See [AWS: disabling permissions for temporary credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_disable-perms.html) and [connection tracking](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html).
 
 ### Azure and Microsoft Entra ID
 
@@ -402,7 +407,7 @@ Use the Azure CLI for subscription (resource) activity and Microsoft Graph Power
 az account show
 
 # Subscription activity log: who did what to resources
-az monitor activity-log list --start-time 2026-01-01T00:00:00Z --caller <user@domain> --output table
+az monitor activity-log list --start-time <YYYY-MM-DDTHH:MM:SSZ> --caller <user@domain> --output table
 
 # Role assignments across scopes
 az role assignment list --all --output table
@@ -412,8 +417,8 @@ az role assignment list --all --output table
 # Identity: sign-ins, directory changes, OAuth grants, MFA methods
 Connect-MgGraph -Scopes "AuditLog.Read.All","Directory.Read.All","UserAuthenticationMethod.Read.All"
 
-Get-MgAuditLogSignIn -Filter "userPrincipalName eq '<user@domain>' and createdDateTime ge 2026-01-01T00:00:00Z" -Top 200
-Get-MgAuditLogDirectoryAudit -Filter "activityDateTime ge 2026-01-01T00:00:00Z" -Top 200
+Get-MgAuditLogSignIn -Filter "userPrincipalName eq '<user@domain>' and createdDateTime ge <YYYY-MM-DDTHH:MM:SSZ>" -Top 200
+Get-MgAuditLogDirectoryAudit -Filter "activityDateTime ge <YYYY-MM-DDTHH:MM:SSZ>" -Top 200
 Get-MgOauth2PermissionGrant -All
 Get-MgUserAuthenticationMethod -UserId <user@domain>
 ```
@@ -494,13 +499,13 @@ Get-TransportRule | Format-List Name,State,Priority,Comments
 
 `Search-UnifiedAuditLog` takes `-StartDate`, `-EndDate`, `-UserIds`, `-Operations`, `-RecordType`, `-IPAddresses` and `-ResultSize` ([docs](https://learn.microsoft.com/en-us/powershell/module/exchange/search-unifiedauditlog?view=exchange-ps)). Microsoft's [mailbox rule search guide](https://learn.microsoft.com/en-us/purview/audit-log-identify-mailbox-rules) covers the inbox rule operations, and other operation names are listed in [Audited activities](https://learn.microsoft.com/en-us/purview/audit-log-activities), so check the exact spelling for your scenario. Other docs: [`Get-InboxRule`](https://learn.microsoft.com/en-us/powershell/module/exchange/get-inboxrule?view=exchange-ps) (note `-IncludeHidden`), [`Get-TransportRule`](https://learn.microsoft.com/en-us/powershell/module/exchange/get-transportrule?view=exchange-ps), [`Get-AdminAuditLogConfig`](https://learn.microsoft.com/en-us/powershell/module/exchange/get-adminauditlogconfig?view=exchange-ps). Pair these with the Entra commands above for sign-in logs, MFA methods, OAuth grants and session revocation.
 
-> ⚠️ **Do not delete inbox rules or forwarding before you have exported them.** Rules are evidence. Remove them during [Eradication](../4%20-%20Eradication/eradication.md), and warn finance about payment changes before the attacker notices the cleanup.
+> **Warning:** **Do not delete inbox rules or forwarding before you export them.** Rules are evidence. Remove them during [Eradication](../4%20-%20Eradication/eradication.md), and warn finance about payment changes before the attacker notices the cleanup.
 
 ---
 
 ## Incident timeline template
 
-One timeline. UTC. Everyone edits the same document. Distinguish what the attacker did from what you did. Fill it in *during* the incident, even when it is messy, and clean it up in [Lessons Learned](../6%20-%20Lessons%20Learned/lessonslearned.md).
+**Use when:** the incident is declared. Keep one timeline in UTC that everyone edits. Separate attacker actions from your own. Fill it in *during* the incident, even when messy, and clean it up in [Lessons Learned](../6%20-%20Lessons%20Learned/lessonslearned.md).
 
 ### Header
 
@@ -548,9 +553,9 @@ Initial compromise (best estimate, with range) · first attacker activity · det
 
 ## Communication templates
 
-Fill in the brackets. Keep them short. State facts, state what you do not know, and say when the next update is. **Do not speculate about the attacker, the cause, or the data until you can prove it.** Send anything external past Legal first.
+**Use when:** you must tell someone something now. Fill in the brackets, keep it short, state facts, state what you do not know, and give the time of the next update. **Do not speculate about the attacker, the cause, or the data until you can prove it.** Send anything external past Legal first.
 
-> ⚠️ **Assume the attacker can read your email and chat** if identity or mail was compromised. Use your out-of-band channel for response coordination, and keep sensitive technical details out of broad announcements.
+> **Warning:** **Assume the attacker can read your email and chat** if identity or mail was compromised. Use your out-of-band channel for response coordination, and keep sensitive technical details out of broad announcements.
 
 ### Who to tell, and in what order
 

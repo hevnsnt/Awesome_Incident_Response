@@ -24,7 +24,7 @@ You are done with this phase only when you can honestly say all 5 of these:
 
 ## Step 1: Investigate enough to eradicate
 
-You do not need a full forensic report to eradicate. You need answers to a short list of questions. DAIR calls this a short-form investigation: just enough analysis to drive removal and prevent reinfection, not the complete academic autopsy.
+You do not need a full forensic report to eradicate. You need answers to a short list of questions. DAIR calls this a short-form investigation: enough analysis to drive removal and prevent reinfection, not a full autopsy.
 
 **Questions to answer:**
 
@@ -50,9 +50,9 @@ You do not need a full forensic report to eradicate. You need answers to a short
 
 See the [Cheat Sheets](../7%20-%20Cheat%20Sheets/index.md) for first-look commands on every major platform.
 
-> ⚠️ **Work on copies.** Analyze memory dumps and disk images, not the live suspect host. Every command you run on a live system changes it, and anything you run as a privileged user on a compromised host exposes that credential.
+> **Warning:** **Work on copies.** Analyze memory dumps and disk images, not the live suspect host. Every command you run on a live system changes it, and anything you run as a privileged user on a compromised host exposes that credential.
 
-> ⚠️ **Malware handling.** Detonating a sample on your corporate network, or uploading it to a public sandbox, can alert the attacker (many actors monitor for their own hashes) and can leak internal names and paths embedded in the sample. Check your policy, and use an isolated analysis environment.
+> **Warning:** **Malware handling.** Detonating a sample on your corporate network, or uploading it to a public sandbox, can alert the attacker (many actors monitor for their own hashes) and can leak internal names and paths embedded in the sample. Check your policy, and use an isolated analysis environment.
 
 ### Tag each finding as a loop trigger
 
@@ -62,7 +62,7 @@ Anything you find that is not on your scope list (a new IP, a new account, a hos
 
 ## Step 2: Find the root cause
 
-Root cause analysis is how you stop the attacker from walking back in the front door. It is also what your executives and, frankly, your insurer will ask first.
+Root cause analysis is how you stop the attacker from walking back in the front door. It is also what your executives and your insurer will ask first.
 
 **Ask "what had to be true for this to work?"** and keep asking:
 
@@ -80,7 +80,7 @@ Distinguish between:
 
 ## Step 3: Remove persistence
 
-Attackers who have been in for more than a day almost always leave a way back. Persistence is a whole [ATT&CK tactic (TA0003)](https://attack.mitre.org/tactics/TA0003/) for a reason. Check every place on this list, on every compromised system, and use what you learned in Step 1 to prioritize.
+Attackers who have been in for more than a day almost always leave a way back. Persistence is a whole [ATT&CK tactic (TA0003)](https://attack.mitre.org/tactics/TA0003/) for a reason. Check every place below on every compromised system, prioritized by what Step 1 told you.
 
 **Hunt before you delete.** Deleting a persistence item you found before you know the full set tells the attacker you are on to them and may trigger a cleanup or a fallback implant. Collect the list, document each item with hashes and timestamps, then remove everything in one pass.
 
@@ -155,9 +155,9 @@ If the attacker had domain admin, or you cannot prove they did not, plan for the
 - **Audit for DCSync-capable accounts** (replication rights), delegation settings (especially unconstrained delegation), AdminSDHolder changes, GPO changes, and unexpected certificate templates or CA changes.
 - **Rebuild, do not clean, domain controllers** if you have strong evidence they were compromised at the OS level.
 
-> ⚠️ **KRBTGT reset breaks things if rushed.** It is a real change with a real blast radius. Test the process, coordinate with the directory team, and never do both resets back-to-back.
+> **Warning:** **KRBTGT reset breaks things if rushed.** It is a real change with a real blast radius. Test the process, coordinate with the directory team, and never do both resets back-to-back.
 
-> ⚠️ **Do not reset in the open while scoping is incomplete.** If the attacker still has a path to the credentials you just reset (a keylogger, a live implant on an admin workstation), the new password goes straight to them. Reset **after** the systems used to administer are clean.
+> **Warning:** **Do not reset in the open while scoping is incomplete.** If the attacker still has a path to the credentials you just reset (a keylogger, a live implant on an admin workstation), the new password goes straight to them. Reset **after** the systems used to administer are clean.
 
 ### Hybrid and cloud identity
 
@@ -191,7 +191,7 @@ The least fun question, and the one with the most arguments.
 6. Rotate every secret the system held.
 7. Re-enroll in EDR, logging and config management **before** it goes live.
 
-> ⚠️ **Backups can be infected.** If the attacker was in your environment for weeks, your latest backups may contain their tools. Check the backup date against your best estimate of initial access. Test restores in an isolated network.
+> **Warning:** **Backups can be infected.** If the attacker was in your environment for weeks, your latest backups may contain their tools. Check the backup date against your best estimate of initial access. Test restores in an isolated network.
 
 ---
 

@@ -2,7 +2,7 @@
 
 > Use this playbook when someone used cloned voice, fake video, or an AI-generated persona to impersonate an executive, employee, vendor, or customer, to get money, access, or information. Also use it when a deepfake of your people or brand is circulating.
 
-Do not argue about whether it is a deepfake. You do not need to prove that. You need to stop the money, secure the accounts, and preserve what you have. Detection tools are unreliable evidence.
+Do not argue about whether it is a deepfake. You do not need to prove that. You need to stop the money, secure the accounts, and preserve what you have. Detection tools are unreliable evidence. Method adapted from Joshua Wright's [Dynamic Incident Response](https://dynamicincidentresponse.com) (CC BY 4.0).
 
 ## Signs you have this
 
@@ -11,18 +11,18 @@ Do not argue about whether it is a deepfake. You do not need to prove that. You 
 - Audio that sounds right but oddly flat, with strange pauses; video with glitches around the face or mismatched lip sync. These are weak signals. Many fakes are good.
 - Text or voice messages that impersonate senior officials, asking the target to move to another messaging app. The FBI has warned of exactly this pattern ([IC3 PSA250515](https://www.ic3.gov/PSA/2025/PSA250515)).
 - Help desk calls where a "user" with a convincing voice asks for a reset or a new MFA device.
-- A job candidate with an odd video, or who will not do live checks, in a remote-hire process.
+- A job candidate with an odd video, or who will not do live checks, in a remote-hire process (see [insider threat](insider-threat.md)).
 - A fake video or audio clip of an executive posted online or sent to press and staff.
 - Non-consensual intimate or harassing fakes of an employee.
 
 ## First 60 minutes
 
-1. **If money moved, call the bank now.** Ask the sending bank to recall the wire and to start the fraud recall process with the receiving bank. Minutes matter. Then file a report with the FBI at [IC3](https://www.ic3.gov/); IC3's Recovery Asset Team works with banks to try to freeze funds through the Financial Fraud Kill Chain ([IC3 annual report](https://ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf)).
+1. **If money moved, call the bank now** and run the financial track of the [BEC playbook](business-email-compromise.md). Ask the sending bank to recall the wire and to start the fraud recall process with the receiving bank. Minutes matter. Then file a report with the FBI at [IC3](https://www.ic3.gov/); IC3's Recovery Asset Team works with banks to try to freeze funds through the Financial Fraud Kill Chain ([IC3 annual report](https://ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf)).
 2. **Preserve the media.** Save voicemails, call recordings, meeting recordings, chat logs, emails, and metadata. Do not forward or re-encode; export the originals and hash them.
 3. **Capture phone and meeting details:** caller ID, number, time, platform, meeting ID, participants, IPs from the meeting platform admin logs.
 4. **Verify through a known channel.** Call the real person back on a number you already had, not one supplied in the message.
 5. **Identify what was disclosed or changed:** credentials, MFA codes, payment details, reset approvals, new MFA devices, forwarding rules.
-6. **Secure accounts at risk.** Reset passwords, revoke sessions, remove unknown MFA methods, review recent help desk tickets.
+6. **Secure accounts at risk.** Follow the [account takeover playbook](account-takeover.md): export first, then reset passwords, revoke sessions and remove unknown MFA methods. Review recent help desk tickets.
 7. **Find other targets.** Check who else got similar calls or messages: finance, help desk, assistants, HR.
 8. **Warn the likely next targets** with a short alert that says what the attack sounds like, and the verification step to use.
 9. **Check the payment trail:** vendor master data changes, invoice approvals, new beneficiaries.
@@ -60,7 +60,7 @@ Pivots: search mail and phone logs for the same number, domain, or meeting link;
 - Block the attacker's numbers, domains, and meeting links. Report impersonation accounts to the platforms.
 - Put a temporary rule in place: payment changes and urgent transfers need a second approver and a call-back on a known number.
 - For a public fake, report it to the platform, use takedown channels, and prepare a short factual statement that confirms what is real.
-- **Do not tip off the attacker if they are still engaged** in a live scam against you and law enforcement wants to observe; ask counsel and the FBI first.
+> **Warning:** Do not tip off an attacker who is still engaged in a live scam against you if law enforcement wants to observe. Ask counsel and the FBI first.
 
 ## Eradicate
 
@@ -102,11 +102,13 @@ Confirm with counsel.
 ## References
 
 - [FBI IC3 PSA250515: Senior US officials impersonated in malicious messaging campaign](https://www.ic3.gov/PSA/2025/PSA250515)
-- [FBI IC3 PSA251219](https://www.ic3.gov/PSA/2025/PSA251219)
+- [FBI IC3 PSA251219: Senior U.S. officials continue to be impersonated in malicious messaging campaign](https://www.ic3.gov/PSA/2025/PSA251219)
 - [FBI IC3 2024 Internet Crime Report](https://ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf)
 - [FTC: Complying with the Take It Down Act](https://www.ftc.gov/business-guidance/resources/complying-take-it-down-act)
 - [MITRE ATT&CK: Phishing: Spearphishing Voice (T1566.004)](https://attack.mitre.org/techniques/T1566/004/)
-- Related: [Data breach and exfiltration](data-breach-exfiltration.md)
+- NIST, [SP 800-61r3](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
+- Joshua Wright, [Dynamic Incident Response](https://dynamicincidentresponse.com) (CC BY 4.0)
+- Related: [Business email compromise](business-email-compromise.md), [Account takeover](account-takeover.md), [Phishing](phishing.md), [Data breach and exfiltration](data-breach-exfiltration.md), [Insider threat](insider-threat.md) (fake remote hires)
 
 ---
 *Something wrong, stale or missing? [Open a PR or issue](../CONTRIBUTING.md). This guide stays awesome only if you help keep it current.*

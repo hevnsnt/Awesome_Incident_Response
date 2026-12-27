@@ -8,7 +8,7 @@ The phases loop. Scope, contain, eradicate, then go back to scope when the logs 
 
 - Sign-in from a new country, ASN, hosting provider or anonymizer, followed by normal-looking activity.
 - A successful sign-in with MFA satisfied, but the user says they never approved anything. That is the classic AiTM or stolen-cookie pattern. The attacker replayed a session, so MFA never fired again.
-- A burst of MFA prompts the user did not start, then one approval (MFA fatigue, MITRE [T1621](https://attack.mitre.org/techniques/T1621/)). In Entra sign-in logs, look for repeated failures with `ResultType` 50074 (strong auth required, user did not pass the challenge) followed by a success.
+- A burst of MFA prompts the user did not start, then one approval (MFA fatigue, MITRE [T1621](https://attack.mitre.org/techniques/T1621/)). In Entra sign-in logs, look for repeated MFA failures followed by a success. Relevant `ResultType` codes are 500121 (authentication failed during the strong authentication request) and 50074 (strong authentication required).
 - New MFA method, new device registration, new inbox rule, new forwarding address, or new OAuth consent right after a sign-in you cannot explain.
 - Identity provider alerts: Entra ID Protection "anomalous token", "token issuer anomaly", Defender XDR "stolen session cookie was used" or "possible AiTM phishing attempt".
 - The user clicked a login page that looked right but sat on a lookalike domain (reverse proxy kit).
@@ -24,9 +24,9 @@ Phases 2 and 3 run together here. Tokens are live while you read logs.
 5. Revoke sessions and reset the password in that order of urgency: revoke refresh tokens, then reset credentials (see Contain). A password reset alone leaves a stolen session token alive.
 6. Require re-registration of MFA with phishing-resistant methods. Remove any MFA method you did not see the user add.
 7. Check the mailbox for rules, forwards and delegates. Remove malicious ones only after exporting them.
-8. List OAuth grants and app registrations the account created or consented to.
+8. List OAuth grants and app registrations the account created or consented to. Malicious ones follow the [SaaS and OAuth abuse playbook](saas-oauth-abuse.md).
 9. Hunt for the same source IPs and user agents across every other account.
-10. Check what the account could reach. Admin roles, finance apps, code repos, cloud consoles. If it touched any, open the matching playbook.
+10. Check what the account could reach: admin roles, finance apps, code repos, cloud consoles. If it touched any, open the matching playbook: [Entra compromise](active-directory-entra-compromise.md), [AWS](aws.md), [Azure](azure.md), [GCP](gcp.md), [leaked secrets and CI/CD](leaked-secrets-and-cicd.md).
 
 ## Evidence to collect
 
@@ -62,8 +62,8 @@ union SigninLogs, AADNonInteractiveUserSignInLogs
 // MFA prompt storms: many strong-auth failures followed by a success
 SigninLogs
 | where TimeGenerated > ago(7d)
-| where ResultType in ("0","50074")
-| summarize fails=countif(ResultType=="50074"), ok=countif(ResultType=="0") by UserPrincipalName, bin(TimeGenerated, 1h)
+| where ResultType in ("0","50074","500121")
+| summarize fails=countif(ResultType in ("50074","500121")), ok=countif(ResultType=="0") by UserPrincipalName, bin(TimeGenerated, 1h)
 | where fails >= 5 and ok >= 1
 ```
 
@@ -107,13 +107,14 @@ Also pull the registered-MFA-method audit events for every account that touched 
 
 - Internal: security lead, the user's manager, IT help desk (they are a target), legal.
 - Customers, regulators and cyber insurer depend on what data the attacker saw. Confirm deadlines and obligations with counsel.
-- If funds moved, go to the [Business Email Compromise playbook](business-email-compromise.md) now.
+- If funds moved or a mailbox was used to defraud someone, go to the [Business Email Compromise playbook](business-email-compromise.md) now.
+- If the account was a voice or video impersonation target, see [deepfake and social engineering](deepfake-social-engineering.md).
 
 ## Common mistakes
 
 - Resetting the password and calling it done. Session tokens survive a password reset.
 - Not checking for a newly added MFA method. The attacker just keeps a door.
-- Fixing the user and ignoring the phishing campaign that hit 40 others.
+- Fixing the user and ignoring the [phishing](phishing.md) campaign that hit 40 others.
 - Blaming the user. AiTM defeats push, SMS and TOTP. Fix the control.
 - Letting the evidence expire. Sign-in logs are 30 days at best by default.
 

@@ -10,7 +10,7 @@ The goal of containment is narrow: **stop the attacker from doing more harm, and
 
 ## Before you touch anything: 6 questions
 
-Containment decisions are cheap to make and expensive to undo. Spend 10 minutes answering these first. Write the answers down in your incident log.
+Containment decisions are cheap to make and expensive to undo. Spend 10 minutes on these first. Write the answers down in your incident log.
 
 1. **What is the attacker doing right now?** Encrypting files, copying data out, moving to new hosts, or sitting quietly? Active destruction and active exfiltration justify immediate action. Quiet access usually gives you time to plan.
 2. **What do we know about scope?** If you only know about 3 hosts and the attacker owns 30, containing the 3 mostly teaches the attacker to hide the other 27.
@@ -50,7 +50,7 @@ Watching an attacker is legitimate. It is also dangerous if you are doing it bec
 
 ## Preserve evidence first (order of volatility)
 
-Containment tends to destroy evidence. Isolation kills live network connections. Reboots wipe memory. Disabling an account may log the attacker out and erase the session context you wanted. The standard guidance, from [RFC 3227](https://datatracker.ietf.org/doc/html/rfc3227), is to collect the most volatile data first:
+Containment tends to destroy evidence. Isolation kills live network connections, reboots wipe memory, and disabling an account may log the attacker out and erase the session context you wanted. The standard guidance, from [RFC 3227](https://datatracker.ietf.org/doc/html/rfc3227), is to collect the most volatile data first:
 
 1. CPU registers and cache (rarely practical)
 2. Memory: running processes, network connections, loaded modules, encryption keys
@@ -64,7 +64,7 @@ In practice, for a single suspect host, that means **memory, then volatile state
 
 ### Isolate first or collect first?
 
-DAIR frames this as a tradeoff, and it is. Here is the decision rule I would use:
+DAIR frames this as a tradeoff, and it is. Use this decision rule:
 
 - **You have good independent telemetry** (EDR process trees, NetFlow or VPC flow logs, NDR, DNS logs, cloud audit logs): isolate first, then collect. You will still see what the host did from outside.
 - **You have little telemetry** and the live connections on the host are your best evidence of C2 and lateral movement: capture memory and connections first, then isolate. Keep this to minutes, not hours.
@@ -72,7 +72,7 @@ DAIR frames this as a tradeoff, and it is. Here is the decision rule I would use
 
 Whichever way you go, **record the time you acted and what you did.** You will want that in the timeline.
 
-> ⚠️ **Do NOT** power off, reboot, reimage, run "cleanup" scripts, or log in with a domain admin account on a suspect host unless you have captured volatile data and made the decision on purpose. Logging in interactively with a privileged account to a compromised host can hand that account's credentials to the attacker. Use a dedicated, scoped, incident-response account, and prefer EDR remote response or a collection tool over a normal interactive logon.
+> **Warning:** Do not power off, reboot, reimage, run "cleanup" scripts, or log in with a domain admin account on a suspect host unless you have captured volatile data and made the decision on purpose. Logging in interactively with a privileged account to a compromised host can hand that account's credentials to the attacker. Use a dedicated, scoped, incident-response account, and prefer EDR remote response or a collection tool over a normal interactive logon.
 
 ---
 
@@ -96,9 +96,9 @@ Identity is usually the first thing to contain, and the most often botched, beca
 - **Step up authentication.** Move to phishing-resistant MFA for privileged access. Use conditional access to block the attacker's geography or require managed devices.
 - **Check the MFA methods** on affected accounts. Attackers register their own authenticator. Remove methods you did not expect, and log what you removed.
 
-> ⚠️ **Tip-off warning.** Disabling an account is the loudest possible signal to an attacker that you know about them. If you are still scoping, do not do this piecemeal. Stage the identity actions and fire them with the rest of the containment.
+> **Warning:** Disabling an account is the loudest possible signal to an attacker that you know about them. If you are still scoping, do not do this piecemeal. Stage the identity actions and fire them with the rest of the containment.
 
-> ⚠️ **Do not reset KRBTGT yet.** If you suspect a Kerberos or domain-wide compromise, the KRBTGT reset (twice, with a wait between resets) is an **eradication** action with real operational risk. Microsoft's [KRBTGT reset guidance](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-reset-the-krbtgt-password) says to perform it twice and wait 10 hours between resets (the default ticket lifetime). Plan it properly in [Eradication](../4%20-%20Eradication/eradication.md).
+> **Warning:** **Do not reset KRBTGT yet.** If you suspect a Kerberos or domain-wide compromise, the KRBTGT reset (twice, with a wait between resets) is an **eradication** action with real operational risk. Microsoft's [KRBTGT reset guidance](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-reset-the-krbtgt-password) says to perform it twice and wait 10 hours between resets (the default ticket lifetime). Plan it properly in [Eradication](../4%20-%20Eradication/eradication.md).
 
 ### 2. Network
 
@@ -109,9 +109,9 @@ Identity is usually the first thing to contain, and the most often botched, beca
 - **Segment east-west traffic** with host firewall rules or micro-segmentation so a compromised host cannot reach file shares, domain controllers and management interfaces.
 - **Disable remote access paths** the attacker used (exposed RDP, SSH, a vulnerable VPN portal) while you work out the fix. If the front door was the vulnerability, closing it is containment.
 
-> ⚠️ **Cloud gotcha.** Changing an AWS security group does not immediately cut established connections. Security groups track connections, and the security group keeps allowing packets on existing tracked connections until they time out. AWS's documentation says that to interrupt traffic immediately you can use a network ACL ([connection tracking docs](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html)). Do not tell the incident commander "isolated" until you have verified it.
+> **Warning:** **Cloud gotcha.** Changing an AWS security group does not immediately cut established connections. Security groups track connections, and the security group keeps allowing packets on existing tracked connections until they time out. AWS's documentation says that to interrupt traffic immediately you can use a network ACL ([connection tracking docs](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html)). Do not tell the incident commander "isolated" until you have verified it.
 
-> ⚠️ **Evidence warning.** Pulling a network cable or disabling the NIC drops every live connection. Capture `netstat`/`ss` output first if you have no other source of that data.
+> **Warning:** Pulling a network cable or disabling the NIC drops every live connection. Capture `netstat`/`ss` output first if you have no other source of that data.
 
 ### 3. Host
 
@@ -125,9 +125,9 @@ Other host-level actions:
 - **Remove from load balancers and autoscaling groups** (cloud), but leave the instance *running*. A stopped instance loses memory.
 - **Disable the machine account** in the directory only after you have the evidence you need from that host.
 
-> ⚠️ **Do not "clean" while containing.** Deleting the malware you can see leaves the persistence you cannot see, and it destroys the sample your analysts need. Contain now, clean in [Eradication](../4%20-%20Eradication/eradication.md).
+> **Warning:** **Do not "clean" while containing.** Deleting the malware you can see leaves the persistence you cannot see, and it destroys the sample your analysts need. Contain now, clean in [Eradication](../4%20-%20Eradication/eradication.md).
 
-> ⚠️ **Do not lock down the host firewall remotely without a plan.** A rule set that blocks all inbound and outbound traffic will also lock *you* out of your own remote session. Use EDR isolation, or have an out-of-band console.
+> **Warning:** **Do not lock down the host firewall remotely without a plan.** A rule set that blocks all inbound and outbound traffic will also lock *you* out of your own remote session. Use EDR isolation, or have an out-of-band console.
 
 ### 4. Application and data
 
@@ -147,7 +147,7 @@ Cloud containment has its own rules, because you usually cannot "unplug" anythin
 5. **Serverless and containers.** Disable triggers, revoke the execution role, or swap the function code for a deny-and-log stub. Capture the image and configuration, because the runtime is gone in minutes.
 6. **SaaS.** Reset credentials, revoke sessions and tokens, and use any "freeze" or suspend feature the platform offers. Open a case with the vendor for anything you cannot do from the admin console.
 
-> ⚠️ **AWS temporary credentials.** Deactivating an IAM user's access key does not automatically kill temporary credentials already issued. AWS says you must also change permissions for the user or role to stop their use, and documents a deny policy keyed on `aws:TokenIssueTime` (the console's "Revoke active sessions" action applies the `AWSRevokeOlderSessions` inline policy to a role) ([AWS docs](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html)). Temporary credentials can last up to 36 hours, so this matters.
+> **Warning:** **AWS temporary credentials.** Deactivating an IAM user's access key does not automatically kill temporary credentials already issued. AWS says you must also change permissions for the user or role to stop their use, and documents a deny policy keyed on `aws:TokenIssueTime` (the console's "Revoke active sessions" action applies the `AWSRevokeOlderSessions` inline policy to a role) ([AWS docs](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html)). Temporary credentials can stay valid for hours (up to 12 for role sessions, up to 36 for `GetSessionToken`), so this matters.
 
 ### 6. Remote workers, BYOD and encrypted traffic
 
@@ -222,7 +222,7 @@ If you find continued activity, you are back in **Scope**. That is the loop work
 - **Moving too fast and piecemeal.** Burning the one machine you know about while the attacker owns the rest.
 - **Resetting passwords but not revoking tokens.** Attackers keep going on refresh tokens, API keys and OAuth grants.
 - **Forgetting service accounts and non-human identities.** They tend to have the broadest access and the weakest monitoring.
-- **Rebooting or reimaging "just to be safe."** That is a destructive act. Capture first.
+- **Rebooting or reimaging to "be safe."** That is a destructive act. Capture first.
 - **Trusting a status light that says "isolated."** Test it.
 - **Skipping the log.** If it is not written down, you will argue about it in the lessons learned meeting.
 - **Using compromised channels for planning.** Same reason you do not plan the bank heist response in the bank's lobby.
@@ -274,6 +274,7 @@ When containment is validated and documented, hand off to [Eradication](../4%20-
 - [RFC 3227: Guidelines for Evidence Collection and Archiving](https://datatracker.ietf.org/doc/html/rfc3227)
 - [Revoke user access in Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access)
 - [AWS: Disabling permissions for temporary security credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_disable-perms.html)
+- [AWS: Revoking IAM role temporary security credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html)
 - [AWS: Security group connection tracking](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html)
 
 ---

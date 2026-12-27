@@ -2,12 +2,12 @@
 
 > Use this playbook when an employee, contractor, or other trusted person may be stealing data, sabotaging systems, committing fraud, or helping an outsider. It also covers negligent insiders who cause a breach by accident.
 
-The people problem comes first. This is not a purely technical investigation. HR, legal, and often physical security are on the team from minute one, and the list of people who know about it should be small.
+The people problem comes first. Method adapted from Joshua Wright's [Dynamic Incident Response](https://dynamicincidentresponse.com) (CC BY 4.0). This is not a purely technical investigation. HR, legal, and often physical security are on the team from minute one, and the list of people who know about it should be small.
 
 ## Signs you have this
 
 - Bulk downloads or copies shortly before resignation, a poor review, a layoff, or a disciplinary action.
-- Access to data or systems unrelated to the person's job.
+- Access to data or systems unrelated to the person's job. Check first whether an outsider is using the person's account ([account takeover](account-takeover.md)).
 - Use of USB storage, personal cloud storage, personal email, or print jobs that spike.
 - New mailbox forwarding rules to external addresses, or large attachments sent to personal accounts.
 - Logins at unusual hours or from unusual places, or credential sharing.
@@ -34,7 +34,7 @@ The people problem comes first. This is not a purely technical investigation. HR
 |---|---|---|---|
 | Microsoft 365 audit log | File downloads, sharing, mail forwarding, mailbox access | Purview audit search; `Search-UnifiedAuditLog -UserIds <upn> -Operations FileDownloaded,FileSyncDownloadedFull,New-InboxRule` | Plan retention varies. Export now. |
 | Email and DLP | Attachments sent externally, policy hits | Mail trace, DLP alerts | Mail trace windows are limited. |
-| Endpoint (EDR, event logs) | USB connections, archive tools, uploads | Windows event 6416 ("a new external device was recognized") if auditing is on; `Microsoft-Windows-DriverFrameworks-UserMode/Operational` events 2003 and 2100 for device connect and disconnect; EDR file and network events | Local logs roll over. Collect before reimage. |
+| Endpoint (EDR, event logs) | USB connections, archive tools, uploads | Windows event 6416 ("a new external device was recognized") if Audit PNP Activity is on; Defender for Endpoint `DeviceEvents` with `ActionType == "UsbDriveMounted"`; EDR file and network events | Local logs roll over. Collect before reimage. |
 | Proxy / CASB / DNS | Uploads to personal storage, webmail, code sites | Proxy logs by user and category | Often 30 to 90 days. |
 | VPN and IdP | Login times, locations, devices | Entra sign-in logs, Okta System Log, VPN logs | Short on lower tiers. |
 | Code and cloud repos | Cloning, forks, exports, secret access | Git hosting audit log, cloud audit trails | Check plan limits. |
@@ -56,7 +56,7 @@ Pivots: take each destination (personal email address, cloud account, domain) an
 
 ## Contain
 
-- **Do not confront the subject, and do not lock the account early,** unless the activity is causing immediate harm (live sabotage, ongoing exfiltration of crown jewels). Early lockout tips off the person, who may delete evidence or take the rest.
+> **Warning:** Do not confront the subject or lock the account early, unless the activity is causing immediate harm (live sabotage, ongoing exfiltration of crown jewels). Early lockout tips off the person, who may delete evidence or take the rest.
 - If you must act now, do the smallest thing that stops harm and capture evidence first.
 - Prepare a **single, coordinated cutover** for the HR meeting: disable the account, revoke sessions and refresh tokens (`Revoke-MgUserSignInSession` in Entra, clear sessions in Okta), remove VPN access, disable badge, rotate shared credentials and API keys the person knew, remove from distribution lists and group chats, recover devices.
 - For a corporate laptop, secure it physically and image before use. Remote wipe destroys evidence; do not wipe until forensics says so.
@@ -65,7 +65,7 @@ Pivots: take each destination (personal email address, cloud account, domain) an
 
 ## Eradicate
 
-- Remove backdoors, extra accounts, personal tokens, OAuth app grants, and forwarding rules you found.
+- Remove backdoors, extra accounts, personal tokens, OAuth app grants ([SaaS and OAuth abuse](saas-oauth-abuse.md)), and forwarding rules you found.
 - Rotate secrets the person could access. Assume they wrote some down.
 - Review contractors and third parties the person managed.
 - Tighten the process gap that allowed it: off-boarding timing, excessive access, no DLP on a sensitive store.
@@ -104,7 +104,9 @@ Confirm with counsel before telling anyone. Employment law, whistleblower protec
 - [Microsoft: 6416(S) A new external device was recognized](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-6416)
 - [Microsoft: Revoke-MgUserSignInSession](https://learn.microsoft.com/en-us/powershell/module/microsoft.graph.users.actions/revoke-mgusersigninsession?view=graph-powershell-1.0)
 - [MITRE Insider Threat Matrix (community)](https://insiderthreatmatrix.org/)
-- Related: [Data breach and exfiltration](data-breach-exfiltration.md)
+- NIST, [SP 800-61r3](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
+- Joshua Wright, [Dynamic Incident Response](https://dynamicincidentresponse.com) (CC BY 4.0)
+- Related: [Data breach and exfiltration](data-breach-exfiltration.md), [Account takeover](account-takeover.md), [Leaked secrets and CI/CD](leaked-secrets-and-cicd.md), [Physical security](physical-security.md)
 
 ---
 *Something wrong, stale or missing? [Open a PR or issue](../CONTRIBUTING.md). This guide stays awesome only if you help keep it current.*

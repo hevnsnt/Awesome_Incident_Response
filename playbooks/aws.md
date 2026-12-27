@@ -1,6 +1,6 @@
 # AWS
 
-> Use this when AWS credentials, an IAM identity, an EC2 instance, or data in an AWS account is compromised or abused (crypto mining, data theft, ransomware on S3, rogue IAM).
+> Use this when AWS credentials, an IAM identity, an EC2 instance, or data in an AWS account is compromised or abused ([crypto mining](cryptojacking.md), data theft, ransomware on S3, rogue IAM). For a hijacked SSO user, also use [account takeover](account-takeover.md). For EKS, add [Kubernetes and containers](kubernetes-containers.md).
 
 The phases loop. Scope, contain, eradicate, and go back to scope whenever CloudTrail shows a new principal or region. Method adapted from Joshua Wright's [Dynamic Incident Response](https://dynamicincidentresponse.com) (CC BY 4.0), including its cloud chapter.
 
@@ -33,7 +33,7 @@ The phases loop. Scope, contain, eradicate, and go back to scope whenever CloudT
 |---|---|---|---|
 | CloudTrail event history | Management events by user, key, event name | Console or `aws cloudtrail lookup-events --lookup-attributes AttributeKey=Username,AttributeValue=<name>` | 90 days of management events per region. |
 | CloudTrail trail (S3 or CloudTrail Lake) | Longer history, and data events if enabled | Query with Athena or Lake | Only as long as you kept it. Data events (S3 object, Lambda) are off unless you enabled them. |
-| GuardDuty findings | Detected anomalies, with resource and actor | Console, `aws guardduty list-findings` | Findings age out. Export them. |
+| GuardDuty findings | Detected anomalies, with resource and actor | Console, `aws guardduty list-findings --detector-id <id>` | Findings age out. Export them. |
 | IAM credential report and access key use | Key age, last used service and region | `aws iam generate-credential-report`, `aws iam get-access-key-last-used --access-key-id <id>`, `aws iam list-access-keys --user-name <name>` | Point in time. |
 | VPC Flow Logs, ALB, S3 access logs, DNS query logs | Network flows and data access | Your configured destination | Only if enabled beforehand. |
 | EC2 disks and memory | Malware, attacker tools | `aws ec2 create-snapshot --volume-id vol-0123 --description "IR case 123"`, plus memory via your agent | Memory is lost on stop or terminate. |
@@ -66,10 +66,10 @@ Verify the attribute names with `aws cloudtrail lookup-events help`. For serious
 Preserve evidence first. Then:
 
 - **IAM user key:** deactivate rather than delete: `aws iam update-access-key --user-name <name> --access-key-id <id> --status Inactive`. Inactive keys can be reactivated if you broke production, and the key metadata stays.
-- **Attach a deny-all policy** to the user or role, for example with `aws iam put-user-policy` for users. AWS also provides the managed `AWSCompromisedKeyQuarantineV2` policy for exposed keys.
-- **Role sessions:** temporary credentials stay valid until they expire, up to 36 hours. Updating the role's policy affects existing sessions. In the console, "Revoke active sessions" attaches an `AWSRevokeOlderSessions` inline policy that denies sessions issued before now. In the CLI or SDK, use a deny policy with an `aws:TokenIssueTime` condition.
+- **Attach a deny-all policy** to the user or role, for example with `aws iam put-user-policy` for users. AWS applies the managed `AWSCompromisedKeyQuarantineV3` policy itself when it finds an exposed key. Do not remove it, and follow the support case AWS opens.
+- **Role sessions:** temporary credentials stay valid until they expire (up to 12 hours for role sessions, and up to 36 hours for IAM user session tokens). Updating the role's policy affects existing sessions. In the console, "Revoke active sessions" attaches an `AWSRevokeOlderSessions` inline policy that denies sessions issued before now. In the CLI or SDK, use a deny policy with an `aws:TokenIssueTime` condition.
 - **Console users:** delete the login profile or reset the password, and require MFA.
-- **EC2:** swap the security group for an isolation group with no ingress or egress: `aws ec2 modify-instance-attribute --instance-id i-0123 --groups sg-isolate`. This keeps the instance running with memory intact. Remove or replace its instance profile only after you capture the role's activity.
+- **EC2:** swap the security group for an isolation group with no ingress or egress: `aws ec2 modify-instance-attribute --instance-id i-0123 --groups sg-isolate`. This keeps the instance running with memory intact. Connections already tracked by the old security group can survive the change, so add a network ACL deny if you need an immediate cut. Remove or replace its instance profile only after you capture the role's activity.
 - **S3:** block public access, and preserve versions and logs.
 - **Logging:** if the attacker stopped a trail, turn it back on and note the gap.
 
@@ -97,7 +97,7 @@ Preserve evidence first. Then:
 
 - Internal: security, cloud platform owners, finance (billing impact), legal.
 - AWS Support and the AWS abuse team if you received an abuse notice. Check your agreement for reporting expectations.
-- Customers and regulators depend on what data was reachable. If you lack data events, that uncertainty is itself a finding. Confirm deadlines with counsel.
+- Customers and regulators depend on what data was reachable. If you lack data events, that uncertainty is itself a finding. See the [data breach playbook](data-breach-exfiltration.md) and confirm deadlines with counsel.
 
 ## Common mistakes
 

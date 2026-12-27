@@ -1,13 +1,13 @@
 # SaaS and OAuth Abuse
 
-> Use this when an attacker holds a malicious OAuth grant, a stolen API token, or a rogue app in a SaaS platform (Microsoft 365, Google Workspace, Slack, GitHub, Salesforce and friends), or when a third-party SaaS vendor itself was breached.
+> Use this when an attacker holds a malicious OAuth grant, a stolen API token, or a rogue app in a SaaS platform (Microsoft 365, Google Workspace, Slack, GitHub, Salesforce and friends), or when a third-party SaaS vendor itself was breached (also see [supply chain and third party](supply-chain-third-party.md)).
 
 The phases loop. OAuth persistence survives password resets, so scope again after every revocation. Method adapted from Joshua Wright's [Dynamic Incident Response](https://dynamicincidentresponse.com) (CC BY 4.0).
 
 ## Signs you have this
 
 - A user consented to an unfamiliar app, often named like "Security Update" or "Document Viewer", requesting `Mail.Read`, `Files.Read.All`, `offline_access` or similar.
-- Consent grants appearing right after a phish with a "sign in with Microsoft/Google" button (consent phishing, MITRE [T1528](https://attack.mitre.org/techniques/T1528/)).
+- Consent grants appearing right after a phish with a "sign in with Microsoft/Google" button (consent phishing, MITRE [T1528](https://attack.mitre.org/techniques/T1528/); see [phishing](phishing.md)).
 - Mail access or file downloads from an app with no business owner.
 - New credentials on an app registration, or admin consent granted to a multi-tenant app.
 - Audit events for an app reading many mailboxes in a short time.
@@ -44,7 +44,7 @@ The phases loop. OAuth persistence survives password resets, so scope again afte
 - Which users consented, and which permissions? Delegated permissions reach only what the user can. Application permissions reach the whole tenant.
 - What did the app do between consent and now?
 - Did it add its own credentials, or create other apps?
-- Did the attacker use mail access to find secrets or run BEC ([playbook](business-email-compromise.md))?
+- Did the attacker use mail access to find secrets or run [BEC](business-email-compromise.md)?
 - Which other tenants or integrations share the same publisher or keys?
 
 ```powershell
@@ -69,8 +69,8 @@ Confirm `OperationName` strings and filter syntax against a sample in your tenan
 - Disable the service principal first. This stops new token use and keeps config for investigation.
 - Revoke the delegated grants and app role assignments. Microsoft documents revocation with Microsoft Graph and PowerShell in [Manage application permissions](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/manage-application-permissions).
 - Revoke the affected users' sessions (`Revoke-MgUserSignInSession -UserId user@contoso.com`). Refresh tokens issued to the app are part of what this invalidates.
-- Google Workspace: revoke the app's access in the admin console, and remember that suspending a user resets their OAuth tokens.
-- Third-party tokens (GitHub PATs, Slack tokens, API keys): revoke at the platform, then reissue to legitimate systems.
+- Google Workspace: revoke the app's access in the admin console. Suspending a user also resets their OAuth tokens.
+- Third-party tokens (GitHub PATs, Slack tokens, API keys): revoke at the platform, then reissue to legitimate systems. See [leaked secrets and CI/CD](leaked-secrets-and-cicd.md).
 - Restrict future consent: require admin approval for new apps.
 
 > **Warning:** Deleting the app erases its sign-in and config trail for your tenant. Disable and export first.
@@ -82,7 +82,7 @@ Confirm `OperationName` strings and filter syntax against a sample in your tenan
 ## Eradicate
 
 - Delete the malicious app and any apps or credentials it created, after export.
-- Remove forwarding rules, extra OAuth grants and other persistence on affected users.
+- Remove forwarding rules, extra OAuth grants and other persistence on affected users. If the attacker added credentials to Entra apps or service principals, see [Entra compromise](active-directory-entra-compromise.md) and [Azure](azure.md).
 - Rotate secrets the app could read from mailboxes, files, wikis and chat.
 - Block the app ID and publisher tenant where your platform allows it.
 - For vendor breaches: rotate every credential, token and key shared with that vendor, not only the ones they list.
