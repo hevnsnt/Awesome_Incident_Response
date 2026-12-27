@@ -39,6 +39,8 @@ The phases loop. OAuth persistence survives password resets, so scope again afte
 | Google Workspace | OAuth token audit, admin audit, Gmail log events | Admin console, Reports API | Edition dependent. |
 | Slack, GitHub, other SaaS | Audit logs of app installs and token use | Vendor audit log and API | GitHub org audit log shows the last 180 days. Plans differ elsewhere. |
 
+**On Microsoft 365?** [Compass Respond](https://compass.trifident.com/respond) (early access) collects OAuth grants and service principal credentials, matches grants against a list of known-abused apps, and proposes removal for a person to approve. See [cost, access and limits](account-takeover.md#microsoft-365-shortcut-compass-respond). *Disclosure: made by Trifident, co-founded by this guide's maintainer.*
+
 ## Scope
 
 - Which users consented, and which permissions? Delegated permissions reach only what the user can. Application permissions reach the whole tenant.

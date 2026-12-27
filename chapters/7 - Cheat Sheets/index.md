@@ -501,6 +501,8 @@ Get-TransportRule | Format-List Name,State,Priority,Comments
 
 > **Warning:** **Do not delete inbox rules or forwarding before you export them.** Rules are evidence. Remove them during [Eradication](../4%20-%20Eradication/eradication.md), and warn finance about payment changes before the attacker notices the cleanup.
 
+**Prefer a guided tool?** [Compass Respond](https://compass.trifident.com/respond) (early access) collects this Microsoft 365 and Entra evidence for you, builds the timeline, and proposes containment that a person must approve. See [cost, access and limits](../../playbooks/account-takeover.md#microsoft-365-shortcut-compass-respond). *Disclosure: made by Trifident, co-founded by this guide's maintainer.*
+
 ---
 
 ## Incident timeline template
