@@ -230,6 +230,7 @@ The following list was originally developed by [meirwah](https://github.com/meir
 * [Hudson Rock](https://www.hudsonrock.com/threat-intelligence-cybercrime-tools) - Free infostealer intelligence toolset
 * [imagemounter](https://github.com/ralphje/imagemounter) - Command line utility and Python package to ease the (un)mounting of forensic disk images.
 * [Kansa](https://github.com/davehull/Kansa/) - Modular incident response framework in PowerShell.
+* [m365-first-hour-toolkit](https://github.com/gregnmitchell/m365-first-hour-toolkit) - Read-only PowerShell scripts for first-hour Microsoft 365 account compromise triage, covering inbox rules, forwarding, OAuth consents, MFA methods, and disabled-user leftovers.
 * [MFT Browser](https://github.com/kacos2000/MFT_Browser) - MFT directory tree reconstruction & record info.
 * [Munin](https://github.com/Neo23x0/munin) - Online hash checker for VirusTotal and other services.
 * [PowerSponse](https://github.com/swisscom/PowerSponse) - PowerSponse is a PowerShell module focused on targeted containment and remediation during security incident response.
