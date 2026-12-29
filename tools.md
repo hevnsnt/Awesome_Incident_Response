@@ -219,11 +219,13 @@ The following list was originally developed by [meirwah](https://github.com/meir
 ### Other Tools
 - [Velociraptor](https://www.velocidex.com/) - Advanced open-source endpoint visibility and digital forensics tool. It enables live incident response, artifact collection, and threat hunting across Windows, Linux, and macOS systems. Documentation and downloads available at the [Velociraptor GitHub](https://github.com/Velocidex/velociraptor).
 
+* [Breach House](https://breach.house/) - Search ransomware leak-site listings and data breaches by company or domain, with the date each one was first seen.
 * [Cortex](https://thehive-project.org) - Cortex allows you to analyze observables such as IP and email addresses, URLs, domain names, files or hashes one by one or in bulk mode using a Web interface. Analysts can also automate these operations using its REST API.
 * [Crits](https://crits.github.io/) - Web-based tool which combines an analytic engine with a cyber threat database.
 * [Diffy](https://github.com/Netflix-Skunkworks/diffy) - DFIR tool developed by Netflix's SIRT that allows an investigator to quickly scope a compromise across cloud instances (Linux instances on AWS, currently) during an incident and efficiently triaging those instances for followup actions by showing differences against a baseline.
 * [domfind](https://github.com/diogo-fernan/domfind) - Python DNS crawler for finding identical domain names under different TLDs.
 * [Fileintel](https://github.com/keithjjones/fileintel) - Pull intelligence per file hash.
+* [HaveIBeenRansom](https://haveibeenransom.com/) - Check whether an email address, phone number or username appears in ransomware leaks, data breaches or stealer logs.
 * [HELK](https://github.com/Cyb3rWard0g/HELK) - Threat Hunting platform.
 * [Hindsight](https://github.com/obsidianforensics/hindsight) - Internet history forensics for Google Chrome/Chromium.
 * [Hostintel](https://github.com/keithjjones/hostintel) - Pull intelligence per host.
