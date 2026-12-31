@@ -68,6 +68,8 @@ The plan is a living document. **Review it at least yearly,** and after every in
 
 > **Who decides what?** The community-contributed [Incident Role Map](https://seturange.in/incident-role-map) by Cyber Whisper maps teams and decisions across the incident, with a free self-check (CC BY 4.0). It was a draft (v0.9.1) when added, so treat it as a conversation starter.
 
+> [**The Missing Alert**](https://granthaldenbooks.com/team-training/) — In a 15-minute SOC drill, compare when a test event occurred with when it became searchable. Decide whether two successful runs justify signing off. Includes fictional records and a facilitator key.
+
 ---
 
 ### 2. Ensure you are logging the correct events
